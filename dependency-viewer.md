@@ -33,12 +33,12 @@ Double clicking on an item in the Dependency Viewer will "explore" all dependenc
 ### Dependency Toolbar
 Everything that can be interacted with in the Dependency Viewer is located in the main toolbar. This is where you will find the:
 
-- History navigation buttons.
-- Scene filter: to show or hide dependency GameObjects in the current scene.
-- Build button: to refresh the Dependency Database if assets have changed on disk.
-- Columns filter: to allow a user to show or hide any columns in order to get a more compact view.
-- Report/Mode selection: to allow a user to customize the type of dependencies that are shown (*Uses*, *Used By* or both) and to select any Dependency Reports or Dependency Queries that are part of the project.
-- Lock button: to lock the Dependency Viewer on the current set of objects and to stop tracking selection.
+- **History navigation buttons**.
+- **Scene filter**: to show or hide dependency GameObjects in the current scene.
+- **Build button**: to refresh the Dependency Database if assets have changed on disk.
+- **Columns filter**: to allow a user to show or hide any columns in order to get a more compact view.
+- **Report/Mode selection**: to allow a user to customize the type of dependencies that are shown (*Uses*, *Used By* or both) and to select any Dependency Reports or Dependency Queries that are part of the project.
+- **Lock button**: to lock the Dependency Viewer on the current set of objects and to stop tracking selection.
 
 ![](images/dep_toolbar.png)
 
@@ -49,11 +49,11 @@ We store a history of dependencies that have been explored. Using the 2 History 
 
 Right clicking on any item shows a menu with useful dependency related actions:
 
-- Select: this will select the object in the editor.
-- Add to favorite: this will add the item to Favorites. In consequence, the favorited item will always be sorted at the top of any list it is part of (Uses or Used By).
-- Copy GUID: this will put the GUID of the object in the OS Clipboard.
-- Copy Relative Path: this will put the *project* path of the object in the OS Clipboard.
-- Copy Absolute Path: this will put the absolute path of the object in the OS Clipboard.
+- **Select**: this will select the object in the editor.
+- **Add to favorite**: this will add the item to Favorites. In consequence, the favorited item will always be sorted at the top of any list it is part of (Uses or Used By).
+- **Copy GUID**: this will put the GUID of the object in the OS Clipboard.
+- **Copy Relative Path**: this will put the *project* path of the object in the OS Clipboard.
+- **Copy Absolute Path**: this will put the absolute path of the object in the OS Clipboard.
 
 ![](images/dep_item_right_click_menu.png)
 
