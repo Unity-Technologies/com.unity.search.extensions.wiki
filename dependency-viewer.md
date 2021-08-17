@@ -1,16 +1,16 @@
 # Dependency Viewer
 
-The Dependency Viewer is a new prototype tool that is built on the Search ecosystem. The Dependency Viewer allows a user to always know the dependencies (both Uses and Using) of any object (GameObject or asset) that is currently selected. Also, the Dependency Viewer has a lot of useful reports that inform the user about their project: broken dependencies, missing assets, most used assets. 
+The Dependency Viewer is a new prototype tool that is built on the Search ecosystem. The Dependency Viewer allows a user to always know the dependencies (both *Uses* and *Used by*) of any objects (GameObject or asset) that are currently selected. Also, the Dependency Viewer has a lot of useful reports that inform the user about their project: broken dependencies, missing assets, most used assets, etc.
 
 ## Opening the Dependency Viewer
 
-The Dependen Viewer can be found in the menu `Window->Search->Dependency Viewer`:
+The Dependency Viewer can be found in the menu `Window->Search->Dependency Viewer`:
 ![](images/search_menu_dependency_viewer.png)
 
 This menu will open the tool in a mode where the global selection is tracked. This means that each time the selection changes, the dependencies of the selected object(s) are displayed.
 ![](images/dependency_viewer.png)
 
-As soon as you open the window, an asynchronous build of the Dependency Database will start. This is a quick process that won't block you from using the editor. When dependency indexing is done you will see a log in the Console window:
+As soon as you open the Viewer, the Dependency Database will be built. This is asynchronous process that won't block you from using the editor. When dependency indexing is done you will see a log in the Console window:
 ![](images/build_dependency_log.png)
 
 From now on, the Dependency Viewer is ready to be used.
@@ -18,22 +18,22 @@ From now on, the Dependency Viewer is ready to be used.
 ## Dependency Viewer Tour
 
 ### Tracking the current selection
-By default, the Dependency Viewer displays which dependencies are Used by the selection and which objects are using any objects in the selection. Each time an item is added or removed from the selection, the Dependency Viewer will update. Notice that we only show direct dependencies, meaning dependencies at a **single** level of indirection from the selection.
+By default, the Dependency Viewer displays which dependencies are *Used* by the selection and which objects are using any objects in the selection. Each time an item is added or removed from the selection, the Dependency Viewer will update. Notice that we only show direct dependencies, meaning dependencies at a **single** level of indirection from the selection.
 
-The 3 top item of this menu allow customizing the Tracking Selection Dependency Mode:
+The 3 top items of this menu allow customizing the *Tracking Selection Dependency Mode*:
 
 ![](images/tracking_dependency_modes.png)
 
-- Selection: Track selection and Shows both *Uses* and *Used by*
+- Selection: Track selection and show both *Uses* and *Used by*.
 ![](images/selection_mode.png)
 
-- Uses: Tracks selection and Shows *Uses*
+- Uses: Track selection and show *Uses*.
 ![](images/uses_mode.png)
 
-- Uses: Tracks selection and Shows *Use by*
+- Uses: Track selection and Show *Use by*
 ![](images/used_by_mode.png)
 
-Note that we show dependencies for GameObjects *only in the currently opened scene*.
+Note that we show *Uses* or *Used by* of GameObjects *only in the current scene*.
 
 ![](images/selection_tracking.gif)
 
@@ -44,14 +44,14 @@ Double clicking on an item in the Dependency Viewer will "explore" all dependenc
 ![](images/double_clicking_history.gif)
 
 ### Dependency History
-As showed in the gif above we store an history of dependencies that have been explored. Using the 2 History navigation buttons you can come back to previous dependency sets.
+As showed in the gif above we store an history of objects that have been explored. Using the 2 History navigation buttons you can come back to previous dependency sets.
 
 ### Dependency Toolbar
 Everything that can be interacted with in the Dependency Viewer is located in the main toolbar. This is where you will find:
 
-- **History navigation buttons**.
-- **Scene filter**: to show or hide dependency GameObjects in the current scene.
-- **Build button**: to refresh the Dependency Database if assets have changed on disk.
+- **History navigation buttons**: navigate between dependency sets.
+- **Scene filter**: show or hide dependency GameObjects in the current scene. This can be turned off if you do not need GameObjects or if you feel querying the scene for its dependencies is too slow.
+- **Build button**: This rebuilds the Dependency Database. 
 - **Columns filter**: to allow a user to show or hide any columns in order to get a more compact view.
 - **Report/Mode selection**: to allow a user to customize the type of dependencies that are shown (*Uses*, *Used By* or both) and to select any Dependency Reports or Dependency Queries that are part of the project.
 - **Lock button**: to lock the Dependency Viewer on the current set of objects and to stop tracking selection.
@@ -101,9 +101,13 @@ The Dependency Viewer ships with some Dependency Reports that allows to get a gl
 ![](images/dep_reports_menu.png)
 
 - Broken Dependencies: this report any assets of GameObjects that references a GUID that doesn't resolve in the Project. This corresponds to the search query `dep:is:broken` (query ran on the Dependency provider).
+
 ![](images/report_broken_dependencies.png)
+
 - Missing Dependencies: this shows all GUIDs that are referenced in your project and that do not resolved to an asset. Currently there are not automatic way to fix these references though you can right click on the item and copy the GUID to search it:
+
 ![](images/report_missing_dependencies.png)
+
 - Unused Assets: shows any assets in your project that is not reffered by anything. These assets should be safe to delete.
 - Ignored Assets: shows assets that have been [tagged](#asset-dependency-right-click-menu) to be ignored by the dependency system.
 
@@ -143,11 +147,14 @@ The Dependency [Search Provider](https://docs.unity3d.com/2021.2/Documentation/S
 
 - Any GUID in a text file (yaml, json, etc);
 - Any token that *looks like* a filename  in a text file (json, cs, shader).
-- Any hardcoded file name in a C# file
-When a GUID is found we try to resolve it against the assets of your project. If an asset is found, we add a dependency link between the file containing the GUID and the referenced asset.
 
-When a GUID is found we try to resolve it against the asset of your project. If an asset is found, we add a dependency linked between the file containing the GUID and the referenced asset.
-- **Filenames** are assumed to produce *weak reference link*: That is links that looks like reference but that could be a false positive.
+When a GUID is found we try to resolve it against the asset of your project. If an asset is found, we add a *hard dependency link* between the file containing the GUID and the referenced asset. Filenames are assumed to produce *weak reference link*: That is links that looks like reference but that could be a false positive.
+
+## Updating the Dependency Database
+
+Currently the Dependency Database is **not** updated automatically if assets changed on disk. You have to manually press the Build button in the Dependency Viewer or used the `Window->Search->Rebuild Dependency Index` menu.
+
+![](images/building_dependencies.png)
 
 ## Extending Dependency Registration
 
