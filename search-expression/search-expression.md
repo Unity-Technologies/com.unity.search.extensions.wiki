@@ -10,11 +10,11 @@ SearchExpression are a way of specifying a computation that will yield SearchIte
 
 Writing any SearchExpression in the Search Window will evaluate it and display is result in the *Expression Tab* of the Search Window:
 
-![](img/search_expression_in_window.png)
+![](search-expression/img/search_expression_in_window.png)
 
 Alternatively you can force the Expression SearchProvider to yield result by using the `expression:` filter token.
 
-![](img/search_expression_provider.png)
+![](search-expression/img/search_expression_provider.png)
 
 ## Anatomy of a Search Expression
 
@@ -110,7 +110,7 @@ The base selector that any SearchItems supports are:
 - `label`: item label as shown in the Search Window
 - `desc` or `description` : item description (second line of the SearchWindow)
 
-![](img/item_values.png)
+![](search-expression/img/item_values.png)
 
 We have also defined a generic selectors that can map to any SerializedProperty of an SearchItem. Example: `$size`, `$path`, etc.
 
@@ -122,7 +122,7 @@ You can name SearchExpression to make them easier to display in the Search Windo
 
 And looking at the search window:
 
-![](img/count_no_alias.png)
+![](search-expression/img/count_no_alias.png)
 
 It is difficult to know which count corresponds to which type.
 
@@ -130,7 +130,7 @@ Using alias
 
 `sort{count{t:audio as Audio, t:texture as Texture}, desc}` yield a more readable result:
 
-![](img/count_with_alias.png)
+![](search-expression/img/count_with_alias.png)
 
 For dynamic generation of aliases name you could use the `alias` function. As an example the following:
 
@@ -140,7 +140,7 @@ would yield items with these labels:
 
 `{Title 1, Title 2, Title 3}`
 
-![](img/dynamic_alias.png)
+![](search-expression/img/dynamic_alias.png)
 
 ## Expand Operator
 
@@ -231,13 +231,13 @@ Select is a function that performs similarly to SQL Select or LINQ Select: from 
 
 If I run the query `t:texture` in my project I get this:
 
-![](img/textures.png)
+![](search-expression/img/textures.png)
 
 If I use `select`, I can generate a new set of items where the label is the path and where the description becomes the label:
 
 `select{t:texture, @path, @label}`
 
-![](img/select_label_desc.png)
+![](search-expression/img/select_label_desc.png)
 
 The last selector will also specify the `value` of the item. For the example `select{t:texture, @path, @label}` this means `@label` will also become the `@value` of the SearchItem. So evaluating:
 
@@ -253,7 +253,7 @@ Selectors of a `select` function can also be function themselves. Selectors in t
 2) whose label is equal to the @path of the texture (`@path`)
 3) and whose description is equal to how manu prefab are referring to that texture (`count{t:prefab ref=@id}`). In that example `@id` refers to the `SearchItem.id` of each texture item.
 
-![](img/select_texture_with_dynamic_selector.png)
+![](search-expression/img/select_texture_with_dynamic_selector.png)
 
 You can assign property value to SearchItem field if you use the alias operator. In the example below:
 
