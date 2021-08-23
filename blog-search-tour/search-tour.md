@@ -2,7 +2,7 @@
 
 When opening Unity 21.1 you might have had a small surprise: a new button on the main menu bar.
 
-![alt_text](images/search_button.png "image_tooltip")
+![alt_text](blog-search-tour/images/search_button.png "image_tooltip")
 
 This button is your portal to the new Search workflow. For the small history there was once a package named [QuickSearch](https://docs.unity3d.com/Packages/com.unity.quicksearch@3.0/manual/usage.html). This package was appreciated by a lot of users but being a package made it more difficult to discover. Lo and behold, QuickSearch package is dead and long live the new core Search workflow! Joke aside, QuickSearch package still works for version 20.3 but starting with 21.1 Search has become a core workflow that will be integral to your editor experience.
 
