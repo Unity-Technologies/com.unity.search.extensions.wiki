@@ -9,7 +9,7 @@ Search expressions can be chained together to transform or perform set manipulat
 
 Enter a search expression in the **Search** window to return a result:
 
-![alt_text](images/count.png "image_tooltip")
+![alt_text](search-expression/images/count.png "image_tooltip")
 
 
 ## Creating a search expression
@@ -135,13 +135,13 @@ Example of a chain of functions being evaluated, in order of operation:
 3. `first{10`: selects the first 10 sorted textures.
 4. `print{ "path=@path"`: prints this list in the **Console **window according to a format string where Unity Search extracts the path property of each resulting item `path=@path`.
 
-![alt_text](images/print.png "image_tooltip")
+![alt_text](search-expression/images/print.png "image_tooltip")
 
 Example in the **Console **window:
 
-![alt_text](images/print_in_console.png "image_tooltip")
+![alt_text](search-expression/images/print_in_console.png "image_tooltip")
 
-![alt_text](images/print_in_console2.png "image_tooltip")
+![alt_text](search-expression/images/print_in_console2.png "image_tooltip")
 
 Functions: 
 
@@ -197,13 +197,13 @@ You can name search expressions to make them easier to display in the Search win
 
 For example, entering the expression `sort{count{t:audio,t:texture}, @value,desc}` in the Search window, it may be difficult to read which count corresponds to which type:
 
-![alt_text](images/sort.png "image_tooltip")
+![alt_text](search-expression/images/sort.png "image_tooltip")
 
 Using an alias: `sort{count{t:audio as Audio,t:texture as Texture}, @value,desc}` yields a more readable result:
 
 <p id="gdcalert6" ><span style="color: red; font-weight: bold">>>>>>  gd2md-html alert: inline image link here (to images/image6.png). Store image on your image server and adjust path/filename/extension if necessary. </span><br>(<a href="#">Back to top</a>)(<a href="#gdcalert7">Next alert</a>)<br><span style="color: red; font-weight: bold">>>>>> </span></p>
 
-![alt_text](images/sort_with_alias.png "image_tooltip")
+![alt_text](search-expression/images/sort_with_alias.png "image_tooltip")
 
 To dynamically generate alias names, use the `alias` function. For example:
 
@@ -214,7 +214,7 @@ will yield items with these labels:
 ```
 {Title 1, Title 2, Title 3}
 ```
-![alt_text](images/alias_name_generated.png "image_tooltip")
+![alt_text](search-expression/images/alias_name_generated.png "image_tooltip")
 
 ## Expand Operator
 
@@ -296,7 +296,7 @@ Generally all search expressions return a list of items, but coupled with the ex
 count{...groupBy{a:assets, @type}} -> {numberOfAssetType1, numberOfAssetType2, ... numberOfAssetTypeN}
 ```
 
-![alt_text](images/group_by.png "image_tooltip")
+![alt_text](search-expression/images/group_by.png "image_tooltip")
 
 ### Example
 
@@ -321,12 +321,12 @@ count{...t=distinct{select{a:assets, @type}}} -> {numberOfAssetType1, numberOfAs
 
 A project has three types of assets (prefabs, shaders, and textures). The following expression would count all prefabs, shaders and  textures. 
 
-![alt_text](images/count_with_or.png "image_tooltip")
+![alt_text](search-expression/images/count_with_or.png "image_tooltip")
 
 You can use the groupBy operator to group items by their type and then count each number of items per type: 
 `count{...groupBy{t:prefab or t:shader or t:texture, @type}}`
 
-![alt_text](images/count_group_by.png "image_tooltip")
+![alt_text](search-expression/images/count_group_by.png "image_tooltip")
 
 ## map
 ```
@@ -353,7 +353,7 @@ In that specific query this would be equivalent to running:
 {t:material ref={t:texture town}}
 ```
 
-![alt_text](images/map.png "image_tooltip")
+![alt_text](search-expression/images/map.png "image_tooltip")
 
 ## select
 
@@ -371,7 +371,7 @@ The last selector in a select function will also specify the `value` of the item
 
 Running the query `t:texture` in a project:
 
-![alt_text](images/simple_query.png "image_tooltip")
+![alt_text](search-expression/images/simple_query.png "image_tooltip")
 
 Using `select`, generates a new set of items where the label is the path and where the description becomes the size of the texture:
 
@@ -379,11 +379,11 @@ Using `select`, generates a new set of items where the label is the path and whe
 select{t:texture, @path, @size}
 ```
 
-![alt_text](images/select.png "image_tooltip")
+![alt_text](search-expression/images/select.png "image_tooltip")
 
 The last selector used in a select statement also sets the value of the item. Switch to the Table view to see how the search expression replaces the  label and description sets the value:
 
-![alt_text](images/select_table.png "image_tooltip")
+![alt_text](search-expression/images/select_table.png "image_tooltip")
 
 ### Example
 
@@ -395,7 +395,7 @@ select{t:texture, @path, count{t:material ref=@path}}
 2. whose label is equal to the @path of the texture (`@path`)
 3. and whose description and value are equal to how many materials are referring to that texture (count{t:prefab ref=@path}). Where @path refers to the file path of each texture item.
 
-![alt_text](images/select_sub_expression.png "image_tooltip")
+![alt_text](search-expression/images/select_sub_expression.png "image_tooltip")
 
 ### Example
 
@@ -625,7 +625,7 @@ Count the number of results in each set passed as parameters.
 count{t:texture, t:material} -> {359, 194}
 ```
 
-![alt_text](images/count_as.png "image_tooltip")
+![alt_text](search-expression/images/count_as.png "image_tooltip")
 
 ### Example
 
@@ -637,7 +637,7 @@ first{5, sort{count{...groupBy{a:assets, @type}}, @value, desc}}
 
 <p id="gdcalert17" ><span style="color: red; font-weight: bold">>>>>>  gd2md-html alert: inline image link here (to images/image17.png). Store image on your image server and adjust path/filename/extension if necessary. </span><br>(<a href="#">Back to top</a>)(<a href="#gdcalert18">Next alert</a>)<br><span style="color: red; font-weight: bold">>>>>> </span></p>
 
-![alt_text](images/first.png "image_tooltip")
+![alt_text](search-expression/images/first.png "image_tooltip")
 
 ## max
 
@@ -876,13 +876,13 @@ Assign the alias “number” to the elements: 1, 2 and 3.
 
 _alias{[1, 2, 3], 'number'} _
 
-![alt_text](images/alias.png "image_tooltip")
+![alt_text](search-expression/images/alias.png "image_tooltip")
 
 ### Example
 
 Assign and alias dynamically computed from a format string to 1,2 and 3:
 
-![alt_text](images/alias2.png "image_tooltip")
+![alt_text](search-expression/images/alias2.png "image_tooltip")
 
 ## constant
 

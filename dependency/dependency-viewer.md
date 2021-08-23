@@ -5,13 +5,13 @@ The Dependency Viewer is a new prototype tool that is built on the Search ecosys
 ## Opening the Dependency Viewer
 
 The Dependency Viewer can be found in the menu `Window->Search->Dependency Viewer`:
-![](images/search_menu_dependency_viewer.png)
+![](dependency/images/search_menu_dependency_viewer.png)
 
 This menu will open the tool in a mode where the global selection is tracked. This means that each time the selection changes, the dependencies of the selected object(s) are displayed.
-![](images/dependency_viewer.png)
+![](dependency/images/dependency_viewer.png)
 
 As soon as you open the Viewer, the Dependency Database will be built. This is asynchronous process that won't block you from using the editor. When dependency indexing is done you will see a log in the Console window:
-![](images/build_dependency_log.png)
+![](dependency/images/build_dependency_log.png)
 
 More information on building the Dependency Database can be found [here](#updating-the-dependency-database).
 
@@ -24,26 +24,26 @@ By default, the Dependency Viewer displays which dependencies are *Used* by the 
 
 The 3 top items of this menu allow customizing the *Tracking Selection Dependency Mode*:
 
-![](images/tracking_dependency_modes.png)
+![](dependency/images/tracking_dependency_modes.png)
 
 - **Selection**: Track selection and show both *Uses* and *Used by*.
-![](images/selection_mode.png)
+![](dependency/images/selection_mode.png)
 
 - **Uses**: Track selection and show *Uses*.
-![](images/uses_mode.png)
+![](dependency/images/uses_mode.png)
 
 - **Uses**: Track selection and Show *Use by*
-![](images/used_by_mode.png)
+![](dependency/images/used_by_mode.png)
 
 Note that we show *Uses* or *Used by* of GameObjects *only in the current scene*.
 
-![](images/selection_tracking.gif)
+![](dependency/images/selection_tracking.gif)
 
 ### Double clicking
 
 Double clicking on an item in the Dependency Viewer will "explore" all dependencies of this item. This workflow can be used to dig deeper into the dependency graph of a specific object.
 
-![](images/double_clicking_history.gif)
+![](dependency/images/double_clicking_history.gif)
 
 ### Dependency History
 As showed in the gif above we store an history of objects that have been explored. Using the 2 History navigation buttons you can come back to previous dependency sets.
@@ -58,7 +58,7 @@ Everything that can be interacted with in the Dependency Viewer is located in th
 - **Report/Mode selection**: to allow a user to customize the type of dependencies that are shown (*Uses*, *Used By* or both) and to select any Dependency Reports or Dependency Queries that are part of the project.
 - **Lock button**: to lock the Dependency Viewer on the current set of objects and to stop tracking selection.
 
-![](images/dep_toolbar.png)
+![](dependency/images/dep_toolbar.png)
 
 We store an history of dependencies that have been explored. Using the 2 History navigation buttons you can come back to previous dependency sets.
 ### Right click on an item
@@ -71,54 +71,54 @@ Right clicking on any item shows a menu with useful dependency related actions:
 - **Copy Relative Path**: copy the *project* path of the object on the Clipboard.
 - **Copy Absolute Path**: copy the absolute path of the object on the Clipboard.
 
-![](images/dep_item_right_click_menu.png)
+![](dependency/images/dep_item_right_click_menu.png)
 
 ## Changing the Column layout
 
 You can slightly tweak the appearance of the Dependency Viewer by right-clicking on a list's (*Uses* or *Used By*) column header:
 
-![](images/dep_column_right_click_menu.png)
+![](dependency/images/dep_column_right_click_menu.png)
 
 This menu allows you to show or hide any of this list's columns.
 
 Or it can be used to edit the display of a column:
-![](images/column_tweaking.gif)
+![](dependency/images/column_tweaking.gif)
 
 ### Open in Search
 
 The Open in Search menu item is used to open the (Quick)Search window with the dependency query that was used to populate a specific dependency list. 
 
-![](images/open_in_search.gif)
+![](dependency/images/open_in_search.gif)
 
 Most asset dependency query are using the new [Dependency Search Provider](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/Editor/Dependencies/Dependency.cs). All GameObjects query relative to the current scene are using the [Scene Search Provider](https://docs.unity3d.com/2021.1/Documentation/Manual/search-scene.html).
 
 Looking at a query is especially useful to explore the way some of the [Dependency Reports](#dependency-reports) are built:
 
-![](images/open_in_search_reports.gif)
+![](dependency/images/open_in_search_reports.gif)
 
 ## Dependency Reports
 
 The Dependency Viewer ships with some Dependency Reports that allows to get a global feel on how assets are used in a project. You can create your own dependency reports using an api described [here](#creating-new-dependency-reports).
 
-![](images/dep_reports_menu.png)
+![](dependency/images/dep_reports_menu.png)
 
 - **Broken Dependencies**: this report any assets of GameObjects that references a GUID that doesn't resolve in the Project. This corresponds to the search query `dep:is:broken` (query ran on the Dependency provider).
 
-![](images/report_broken_dependencies.png)
+![](dependency/images/report_broken_dependencies.png)
 
 - **Missing Dependencies**: this shows all GUIDs that are referenced in your project and that do not resolved to an asset. Currently there are not automatic way to fix these references though you can right click on the item and copy the GUID to search it:
 
-![](images/report_missing_dependencies.png)
+![](dependency/images/report_missing_dependencies.png)
 
 - **Unused Assets**: shows any assets in your project that is not refered by anything. These assets should be safe to delete.
 - **Ignored Assets**: shows assets that have been [labeled](#asset-dependency-right-click-menu) to be ignored by the dependency system.
 
 This section of the menu shows which Search Queries in your project have been [labeled](#dependency-search-query) as Dependency Query:
 
-![](images/dependency_query.png)
+![](dependency/images/dependency_query.png)
 
 Clicking on any of those query will populate the Dependency view with the query results:
-![](images/dependency_query.gif)
+![](dependency/images/dependency_query.gif)
 
 ## Project Browser Integration
 
@@ -127,18 +127,18 @@ Installing the `search-extensions` packages adds a small Dependency integration 
 ### Asset usages
 We adds next to the names of assets their `Used By` count (how many times an asset is referenced).
 
-![](images/project_browser_integration.png)
+![](dependency/images/project_browser_integration.png)
 
 ### Asset Dependency Right click Menu
 
 When right clicking on an asset, the Dependencies context menu gives a few dependency related actions:
-![](images/project_browser_dependency_menu.png)
+![](dependency/images/project_browser_dependency_menu.png)
 
 - **Copy GUID**: copy the GUID of the asset on the clipboard
 - **Find Uses**: open the Search window and shows which objects the clicked asset *Uses*.
-![](images/browser_right_click_uses.png)
+![](dependency/images/browser_right_click_uses.png)
 - **Find Used By**: open the Search window and shows which objects are using the clicked asset.
-![](images/browser_right_click_used_by.png)
+![](dependency/images/browser_right_click_used_by.png)
 - **Add to ignored**: add the clicked asset to the *Ignored list*. This asset won't be tracked by the dependency system anymore. *You need to rebuild the Dependency Database after modifying the Ignored list*.
 - Remove from ignored: remove the clicked asset from the *Ignored list*. This asset will be tracked by the dependency system. *You need to rebuild the Dependency Database after modifying the Ignored list*.
 
@@ -157,7 +157,7 @@ When a GUID is found we try to resolve it against any assets of your project. If
 
 Currently the Dependency Database is **not** updated automatically if assets changed on disk. You have to manually press the Build button in the Dependency Viewer or used the `Window->Search->Rebuild Dependency Index` menu.
 
-![](images/building_dependencies.png)
+![](dependency/images/building_dependencies.png)
 
 ## Extending Dependency Registration
 
@@ -188,7 +188,7 @@ internal static DependencyViewerState UnusedAssets(DependencyViewerFlags flags)
 ## Dependency Search Query
 Alternatively you can provide Dependency query acting as a Dependency report if you add the `dependency` label to a Search Query Asset. This query can contains a Search table specification and can use any Search providers (even your own).
 
-![](images/dependency_query_tag.png)
+![](dependency/images/dependency_query_tag.png)
 
 As an example let's write a Query that lists all direct dependencies of all scenes in my project:
 
@@ -200,7 +200,7 @@ This query reads as:
 
 Ensure to have the Expression, Project and Dependencies provider enabled.
 
-![](images/dependency_query_example_qs.png)
+![](dependency/images/dependency_query_example_qs.png)
 
 In order to have this query avaiable as a Dependency report:
 
@@ -208,5 +208,5 @@ In order to have this query avaiable as a Dependency report:
 2) Add a `dependency` label on the query
 3) Test it in the Dependency Viewer
 
-![](images/dependency_query_example.gif)
+![](dependency/images/dependency_query_example.gif)
 
