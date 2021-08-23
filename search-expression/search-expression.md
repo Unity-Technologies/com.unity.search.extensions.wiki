@@ -1,431 +1,952 @@
-# Search Expression
 
-## What is a Search Expression
-SearchExpression is an addon to the Search Query Language to express complex queries that might cross-reference multiple providers. Example: give me all objects in my scene using  shader that doesn’t compile.
+# **Search expressions**
 
-SearchExpression are a way of specifying a computation that will yield SearchItems. SearchExpression can be chained together to transform or perform set manipulation on SearchItems. This is gives a [LINQ](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/linq/) or [SQL](https://en.wikipedia.org/wiki/SQL) like functionnalities to the Search Language.
+Search expressions allow you to add to the search query language to express complex queries that cross-reference multiple providers, for example, to search for all objects in a scene that use a shader that doesn’t compile.
+
+Search expressions can be chained together to transform or perform set manipulations on Search Items.
+
+## How to use search expressions 
+
+Enter a search expression in the **Search** window to return a result:
+
+![alt_text](images/count.png "image_tooltip")
 
 
-## How to use Search Expression
+## Creating a search expression
 
-Writing any SearchExpression in the Search Window will evaluate it and display is result in the *Expression Tab* of the Search Window:
+A search expression starts with a root expression that can contain inner expressions.
 
-![](search-expression/img/search_expression_in_window.png)
+A simple query like `t:shader` is an expression. It returns all of the Search Items corresponding to shaders in your project.
 
-Alternatively you can force the Expression SearchProvider to yield result by using the `expression:` filter token.
+Use the search expression language to combine multiple queries into a single expression to create more flexible searches.
 
-![](search-expression/img/search_expression_provider.png)
+Search expressions support the following:
 
-## Anatomy of a Search Expression
+* query: `t:shader`
+* query with a nested expression: `t:prefab ref={t:texture}`
+* function: `count{t:shader}`
+* literal: `3` or `"this is a string literal"`
+* property selector: `@path or @mesh` (any identifier beginning with `@` is assumed to be a selector that extracts a value from a Search Item. Selectors can find properties of an Object or be used to compute results dynamically. )
 
-A SearchExpression always start with a Root expression that can contain inner expressions.
+All search expressions return a set of Search Items. As a general guideline, the search expression language uses curly braces `{}` to denote a set of items. 
 
-We support many type of SearchExpression:
-- query: `t:shader`
-- query with nested expression: `t:prefab ref={t:texture}`
-- function: `count{t:shader}`
-- literal: `3` or `"this is a string literal"`
-- property selector: `@path or $mesh` (any identifier beginning with `@` or `$` is assumed to be a property of a SearchItem)
+Combine search expressions to make more complex queries:
 
-All Expressions yield set of SearchItems (i.e `IEnumerable<SearchItem>`). As a general guideline, the SearchExpression language uses curly braces `{}` to denote set of items. This is a notation similar to the [MAPLE](https://en.wikipedia.org/wiki/Maple_(software)) programming language . It is to be noted that even literal expression like `3` are evaluated internally to a set : `{3}`.
+* t:prefab ref={t:texture}
+    * The `t:texture` part of the query finds all textures in your project
+    * The `t:prefab ref=` part of the query finds all Prefabs referencing the textures in your project.
+* `t:prefab ref={t:texture size>4000}`: finds all Prefabs in a project with texture size larger than 4000 bytes.
 
-SearchExpression can be chained together:
+This is the equivalent to:
 
-- `t:prefab ref={t:texture}`
-- `count{t={distinct{select{a:assets, @type}}}}`
+* Running t:texture size>4000to return a list of all 4K textures in the project (for example, armor.png, treasure.png).
+* Running t:prefab ref=&lt;one of the 4K textures> (for example, t:prefab ref=armor.png and then t:prefab ref=treasure.png).
+* Aggregating all results and returning this as a single list of Search Items.
+* t:[shader, material, texture]: finds all objects whose types are shader, material or texture. 
 
-SearchExpression can contain selectors which will access specific properties of a SearchItem in order to perform an operation:
+Using a normal query it could be expressed as:
 
-- `avg{t:shader, @size}` : compute the average of the property size of all shaders in a project.
+```
+t:shader or t:material or t:texture
+```
 
-## Expression Evaluation
+## Using literals in search expressions
 
-SeachExpression evaluation is based on the C# [iterator](https://docs.microsoft.com/en-us/dotnet/csharp/iterators) pattern and make heavy usage of the [yield](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/yield) keyword. This make sure the evaluation is exposed as a fully asynchornous operation and is as non-blocking as possible. It allows each SearchExpression to start its computation before the initial sets of SearchItems are fully computed.
+Literals are actual words or numbers that you would like to search for or number amounts you want to retrieve, as opposed to the query language. For example,` t:texture` searches for Assets with `texture` in the type name (e.g.,Texture2D), but adding quotation marks to make it a literal, `"t:texture"` searches for an Asset named `t:texture`. 
 
-By default all SearchExpression evaluation is done in a worker thread in order to not block the editor. For operations that need to rely on non-thread safe Unity API (like some selector accessor) we have utility api to queue those operations on the main thread and maintain the pattern of *yielding* SearchItems.
+<table>
+  <tr>
+   <td><strong>Expression</strong>
+   </td>
+   <td><strong>Description</strong>
+   </td>
+  </tr>
+  <tr>
+   <td><strong>Number</strong>
+   </td>
+   <td>A literal number (<code>1,2,3, and so on</code>)
+   </td>
+  </tr>
+  <tr>
+   <td><strong>Set</strong>
+   </td>
+   <td>Square brackets (<code>[ ]</code>)
+   </td>
+  </tr>
+  <tr>
+   <td><strong>String</strong>
+   </td>
+   <td>Single or double quotes (<code>''</code> or <code>""</code>)
+   </td>
+  </tr>
+</table>
 
-## Query Expression
+### Numbers
 
-A simple query like `t:shader` is an expression. It yields all the SearchItems corresponding to shaders in your project.
+Number literals can be used as parameters to functions (such as `first`).
 
-Whats is more interesting is to use the SearchExpression language to specify *multiple queries* in a single expression:
+`first{10, t:shader}`: the first 10 shaders returned by the '`t:shader`' query.
 
-`t:prefab ref={t:texture size>4000}`
+### Sets
 
-This would reads as: Find all prefabs in my project that are referring any texture with a size bigger than 4000 bytes. It would be equivalent to running this:
+Express a set of literal values using square brackets `[]`. A set can contain any type of expression, but the search expression parser will assume the elements of a set in square brackets are literals instead of a search query.
 
-1) `t:texture size>4000` : this is the list of all 4K textures in my projects.
-    - Example for a small project with 3 4K texture it could be `{weapon.png, armor.png, treasure.png}`
-2) Then running for each texture found in 1) the following query: `t:prefab ref=<any 4K texture path>
-    - For my above example it would run:
-    - `t:prefab ref=weapon.png`
-    - `t:prefab ref=armor.png`
-    - `t:prefab ref=treasure.png`
-3) Aggregate all results and return this as a single list of SearchItems. 
+Example:
 
-As you see SearchExpression Query can be really *compact* and expressive.
+`[t:shader, hello, 3]`: search for a set of two strings (`"t:shader" and "hello")` and a number (3).
 
-Another such example could be:
+### Strings
 
-`t:[shader, material, texture]`
+String literals can be used as parameters for some functions (such as `format`). You can specify a string literal using single or double quotes:
 
-This would read as: find all objects whose types is `shader`, `material` or `texture`. Using a normal query it could be expressed as:
+```
+"hello" or 'hello'
+```
 
-`t:shader or t:material or t:texture`
+Example: the format function taking a format string as a parameter:
+
+```
+format{'@path (@size)', t:texture}
+```
 
 ## Functions
 
-We have created a library of SearchExpression functions that allows to manipulate and transform set of SearchItems. Each of these functions can take multiple arguments and always returns a set of items. Instead of using parenthesis `()` to denote function calls, we have chosen to use curly braces to indicate that these functions mostly takes set of items in parameters and returns set if items as well.
+Unity has a library of search expression functions to create queries for Search Items. Each of these functions can take multiple arguments. 
 
-An example of such a function is `count` which count the items of sets passed as parameters and returns a set of count. 
+Use curly braces (`{ }`) to denote function calls.
 
-- `count{t:shader}` : this returns a set containing the number of shaders in my project. Ex: `{34}`.
-- `count{t:shader, t:texture}` : this returns a set containing the number of shaders and textures in my project. Ex: `{34, 2048}`.
+The list of all functions is here.
 
-Functions can be chained together. Note that there can only be a single root expression. This pattern is similar to [s-expression](https://en.wikipedia.org/wiki/S-expression) used in the [LISP](https://en.wikipedia.org/wiki/Lisp_(programming_language)) programming language. Here is an example of such a chain of functions being evaluated:
+Example: The function `count` counts the items of each set passed as parameters and returns a set number.
 
-`print{first{10, sort{t:texture, @size}}, "path=@path"}`
+* `count{t:shader}` : returns a set containing the number of shaders in the project. Example: `{34}`.
+* `count{t:shader, t:texture}` : returns a set containing the number of shaders and textures in the project. Example: `{34, 2048}`.
 
-This would read as:
+Functions can be chained together.
 
-1) Find all texture in my project (`t:texture`)
-2) Sort all these textures according to their size property (`sort{ #1, @size}`)
-3) Take the 10 first textures of this list `first{10, #2}`
-4) Print this list on in the console according to a format string where we extract the path property of each resulting items `path=@path`. (`print{#3, "path=@path"`).
-5) In recap: this would print the path of the 10 biggest textures in my project.
+**Note:** There can only be a single root expression.
 
-Functions can have multiple signatures (similar to C#). And they support **optional** and **variadic** parameters.
+Example of a chain of functions being evaluated, in order of operation:
 
-The most common functions are explained [here](#common-evaluators.html).
+`print{"path=@path", first{10, sort{t:texture, @size}}}`: In the **Console **window, print the path of the 10 largest textures in the project
 
-The complete list of all functions is [here](#all-evaluators.html)
+1. `t:texture`: finds all texture in the project and then selects the size property.
+2. `sort{ t:texture, @size}`: sorts all these textures according to their size property.
+3. `first{10`: selects the first 10 sorted textures.
+4. `print{ "path=@path"`: prints this list in the **Console **window according to a format string where Unity Search extracts the path property of each resulting item `path=@path`.
 
-## Selectors and SearchItems Values
-A selector is an identifier denoted using the `@` or `#` prefix. Selectors are a way to access the property of an item in order to do computation, filtering or formatting.
+![alt_text](images/print.png "image_tooltip")
 
-The base selector that any SearchItems supports are:
+Example in the **Console **window:
 
-- `id`: Unique id of this item according to its SearchProvider.
-- `value`: Internal value of an item. By default it is its id. But functions can override the value of an item.
-- `label`: item label as shown in the Search Window
-- `desc` or `description` : item description (second line of the SearchWindow)
+![alt_text](images/print_in_console.png "image_tooltip")
 
-![](search-expression/img/item_values.png)
+![alt_text](images/print_in_console2.png "image_tooltip")
 
-We have also defined a generic selectors that can map to any SerializedProperty of an SearchItem. Example: `$size`, `$path`, etc.
+Functions: 
 
-## Naming Expression AKA Alias
+* can have multiple signatures (name of the method and the type and kind (value, reference, or output) of each of its formal parameters, similar to C#)  
+* can support **optional** parameters (parameters that don't need to be passed to the function) 
+* can support **[variadic](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/params)** parameters (parameters that can take a variable number of arguments) 
 
-You can name SearchExpression to make them easier to display in the Search Window. As an example typing the expression:
 
-`sort{count{t:audio, t:texture}, desc}` 
+## Property selectors and search item values
 
-And looking at the search window:
+A selector is an identifier denoted using the `@` prefix. Use selectors to retrieve a property of an item in order to compute, filter, or format using the property. In the Table view, the property displays as a column. 
 
-![](search-expression/img/count_no_alias.png)
+Selectors can map to [serialized properties](https://docs.unity3d.com/ScriptReference/SerializedProperty.html) of a UnityEngine.Object or to a custom function to allow access to dynamic data.
 
-It is difficult to know which count corresponds to which type.
+The base selectors that any Search Item supports are:
 
-Using alias
+* `Description` : Item description 
+* `Id`: Unique ID of this item according to its Search Provider.
+* `Label`: Item label as shown in the **Search** window
+* `Value`: Internal value of an item. By default it is its ID, but functions can override the value of an item.
+* value: an item can have a custom value that will be set by specific functions. For example, if the count function creates new items where the value is the count number.
 
-`sort{count{t:audio as Audio, t:texture as Texture}, desc}` yield a more readable result:
+Unity also defines generic selectors for a Search Item, for example: 
 
-![](search-expression/img/count_with_alias.png)
+* `@size: `file size on disk for an Asset 
+* `@path: `Asset path
+* `@extension: `Asset file extension
+* `@provider: `Search provider that has yielded this item.
 
-For dynamic generation of aliases name you could use the `alias` function. As an example the following:
 
-`alias{[1, 2, 3], 'Title $value'}`
+### Examples 
 
-would yield items with these labels:
+To access specific properties of a Search Item in order to perform an operation, use selectors.
 
-`{Title 1, Title 2, Title 3}`
+* count{t={distinct{select{a:assets, @type}}}}
+    * `a:assets, @type` finds all of the objects named `assets` and then selects the `type` property for those objects.
+    * `distinct` returns a list of all types that exist.
+    * `t={list of types}` returns the multiple lists of each asset of each type.
+    * `count` counts how many assets of each type are in your project.
+* avg{@size,t:shader}
+    * `t:shader, @size`: finds all the shaders and then selects the size property.
+    * `avg`: computes the average size for all shaders in your project.
+* print{@value, count{t:texture, t:material}}
+    * This will print the count value extracted from the results of the count function in the Console window.
 
-![](search-expression/img/dynamic_alias.png)
+The @# selector finds serialized properties and material properties:
+
+* sort{t:texture, @#height}: sorts all textures in order of their height serialized properties.
+
+## Naming search expressions (alias)
+
+You can name search expressions to make them easier to display in the Search window.
+
+For example, entering the expression `sort{count{t:audio,t:texture}, @value,desc}` in the Search window, it may be difficult to read which count corresponds to which type:
+
+![alt_text](images/sort.png "image_tooltip")
+
+Using an alias: `sort{count{t:audio as Audio,t:texture as Texture}, @value,desc}` yields a more readable result:
+
+<p id="gdcalert6" ><span style="color: red; font-weight: bold">>>>>>  gd2md-html alert: inline image link here (to images/image6.png). Store image on your image server and adjust path/filename/extension if necessary. </span><br>(<a href="#">Back to top</a>)(<a href="#gdcalert7">Next alert</a>)<br><span style="color: red; font-weight: bold">>>>>> </span></p>
+
+![alt_text](images/sort_with_alias.png "image_tooltip")
+
+To dynamically generate alias names, use the `alias` function. For example:
+
+alias{[1, 2, 3], 'Title value'}
+
+will yield items with these labels:
+
+```
+{Title 1, Title 2, Title 3}
+```
+![alt_text](images/alias_name_generated.png "image_tooltip")
 
 ## Expand Operator
 
-The expand operator `...` can be used to expand a SearchExpression in multiple sub expressions. 
+All search expressions return a set of items. The expand operator allows a set of items to be grouped into multiple sets of items.
 
-`...{expandable expression}` -> `{sub expr 1} {sub expr 2} {sub expr N}`
+```
+...{expandable expression} -> {sub expr 1} {sub expr 2} {sub expr N}
+```
 
-There are currently 2 expandable SearchExpressions: search query and the `groupBy` function.
+### Search query expansion
 
-### Query expansion
+The expand operator in a search query allows you to view group queried items into separate sets.
 
-Here is how expression expansion works for a Query. In a small project where we have *3 prefabs, 4 textures and 5 shaders*, if we evaluate the following expression:
+Example:
 
-`count{t:[prefab, texture, shader]}` -> `{12}`
+A small project has _3 prefabs, 4 textures and 5 shaders_. The following expression provides a count for all:
 
-This is because the result of the query expression `t:[prefab, texture, shader]` is basically the unified list of 12 items of type prefabs, textures and shaders. This could be expressed using a pure search query as: `t:shader or t:texture or t:texture`.
+```
+count{t:[prefab, texture, shader]} -> {12}
+```
 
-If we want to count the number of each prefabs, textures and shaders we can use the expand operator on a Search Query:
+The result of the search expression `t:[prefab, texture, shader]` is a unified list of 12 items of type prefabs, textures, and shaders. This could also be expressed as: `t:shader or t:texture or t:prefab`.
 
-`count{...t:[prefab, texture, shader]}` -> `count{t:prefab, t:texture, t:shader}` -> `{3, 4, 5}`
+Use the expand operator to count the number of each type of asset separately:
 
-### groupBy expansion
+```
+count{...t:[prefab, texture, shader]} -> count{t:prefab, t:texture, t:shader} -> {3, 4, 5}
+```
 
-The `groupBy` function can be used with the expand operator to *return sets of items with grouped by a common key*.
+## Expression evaluation
 
-Assuming I have a project with 3 types of asset (prefab, texture and material). Assuming we have a selector @type that returns the type of a SearchItem. The following expression would expand to:
+Search expression evaluation is based on the C# [iterator](https://docs.microsoft.com/en-us/dotnet/csharp/iterators) pattern and uses of the [yield](https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/yield) keyword. This ensures that the evaluation is exposed as a fully asynchronous operation and is as non-blocking as possible. It allows each search expression to start its computation before the initial sets of search items are fully computed.
 
-`count{...groupBy{a:assets, @type}}` -> `count{{set of all prefabs}, {set of all textures}, {set of all materials}}`
+By default all search expression evaluation is done in a worker thread in order to not block the Editor. For operations that need to rely on non-thread safe Unity API (like some selector accessors), we have a utility API to queue those operations on the main thread and maintain the pattern of _yielding_ search items.
 
-Generally all SearchExpressions return a *flat list* of items. But coupled with the expand operator the `groupBy` function can be used like the [LINQ GroupBy method](https://docs.microsoft.com/en-us/dotnet/api/system.linq.enumerable.groupby).
+## Customizing the search expression language
 
-## Simple Expression Type
+The search expression language has been set up to be customizable. APIs to customize all parts of the framework will be available in a future release.
 
-There are other simpler type of SearchExpression that are supported by the evaluation engine. Most of those uses various tokens to disambiguate themselves from Search Query.
+## Search expression examples
 
-### Set
+These examples demonstrate how search expressions can be used for complex requests in a project.
 
-You can express a set of value using the brackets `[]`. A set can contain any type of expression but the SearchExpression parser will assume the elements of a set are literals before assuming they are a SearchQuery.
+* Count prefab usage in scenes and sort by highest usage: \
+`sort{select{p: t:prefab *.prefab, @path, count{t:scene ref:@path} as count}, @count, desc}`
+* Sort and count all asset types \
+`sort{count{...groupby{a:assets, @type}}, @value, desc}`
+* Find the mesh with the most vertices (assuming the @vertices selector is available in the project). \
+`first{sort{t:mesh, @vertices, desc}}`
+* Sort all meshes by their vertex count \
+`sort{select{h: t:mesh, @path, @vertices}, @vertices, desc}`
+* Count the number of vertices for all meshes \
+`sum{select{h:t:mesh, @vertices}}`
+* Find all assets referencing a mesh \
+`ref=select{p:t:mesh, @path}`
+* List prefab scene references count \
+`select{p: *.prefab, @path, count{p: a:sceneIndex ref="@path"} as count}`
 
-In the example above the following set would expand to:
 
-`[t:shader, hello, 3]` -> `["t:shader", "hello", 3]` (a set of 2 strings and a number)
+# Functions reference
 
-By opposition using the `{}` to specify the set would yield a set of 3 queries:
+# Set manipulation
 
-`{t:shader, hello, 3}` -> {<running a query for t:shader>, <running a query for hello>, <running a query for 3>}
+## groupBy
 
-### String
+```
+groupBy{set, selector} -> {multiple sets of items grouped by their selector value}
+set: an iterable value (query, function, set)
+selector: a selector that will serve to group together all items having the same selector value. 
+```
 
-String literal can be used as parameters for some functions (such as `format`). You can specify a string literal using single or double quote:
+`The groupBy` function coupled with the Expand Operator is a way of grouping a flat list of items into multiple sets of items according to a selector. In the example below it creates a set of items of the same types. The Expand Operator allows you to expand this set of items into multiple sets of the same type. 
 
-"hello" or 'hello'
+Generally all search expressions return a list of items, but coupled with the expand operator, the `groupBy` function can be used like the [LINQ GroupBy method](https://docs.microsoft.com/en-us/dotnet/api/system.linq.enumerable.groupby).
 
-Here is the format function taking a format string as parameter:
+### Example
 
-`format{t:texture, '@path (@size)'}`
+```
+count{...groupBy{a:assets, @type}} -> {numberOfAssetType1, numberOfAssetType2, ... numberOfAssetTypeN}
+```
 
-### Number
+![alt_text](images/group_by.png "image_tooltip")
 
-Number literals can used as parameters to functions (such as `first`).
+### Example
 
-`first{10, t:shader}` -> `{the first 10 shaders return by the 't:shader' query}`
+To count the number of assets for each type in a project:
 
-## Complex SearchExpression Functions
+```
+select{a:assets, @type} -> {new set of items with only a @type field}
+distinct{select{a:assets, @type}} -> {sets of items with one of each type}
+```
+The following search expression
 
-These functions are super powerful but more complex to use and understand. So they deserve their own section.
+```
+t=distinct{select{a:assets, @type}} would expand to t=<assetType1> t=<assetType2> ... t=<assetTypeN>
+```
 
-### Print
+By using the Expand Operator counting the number of each type is:
 
-`print(FormatString | selector, set)`
+```
+count{...t=distinct{select{a:assets, @type}}} -> {numberOfAssetType1, numberOfAssetType2, .. numberOfAssetTypeN}
+```
+### Example
 
-This function takes a set and a format string that might contains selector and prints the results of each item in the console. This can be useful to debug the values of an item.
+A project has three types of assets (prefabs, shaders, and textures). The following expression would count all prefabs, shaders and  textures. 
 
-In my test project the expression:
+![alt_text](images/count_with_or.png "image_tooltip")
 
-`print{'path=@path', t:texture}`
+You can use the groupBy operator to group items by their type and then count each number of items per type: 
+`count{...groupBy{t:prefab or t:shader or t:texture, @type}}`
 
-would print the following in the console window:
+![alt_text](images/count_group_by.png "image_tooltip")
 
-`[path=Assets/Editor/Content/CustomObjectIndexersTests/mobile_friendly.png,path=Assets/Editor/Content/CustomObjectIndexersTests/non_mobile_friendly.png]`
+## map
+```
+map{searchExpression1, query}
+searchExpression1: query, set, or results of an evaluator
+searchExpression2: searchExpression that can contain selectors 
+```
 
+The map operator is a functional way of expressing a query search expression. It will evaluate **searchExpression2 for each item returned by searchExpression1** and resolve all selectors in searchExpression2 by selecting values of the items of searchExpression1.
 
-### Select
+### Example
 
-Select is a function that performs similarly to SQL Select or LINQ Select: from a given set of SearchItems it creates **a new set of SearchItems** and extracts or transform properties of the original set.
+The search expression:
 
-`select(<set>, selectorForLabel, selectorForDesc, otherSelectors...)`
+```
+map{t:texture town, t:material ref=@path}
+Would be evaluated as follow to:
+Expression1: `t:texture` would evaluate to -> [texturePath1, texturePath2, … texturePathN]
+Expression2 `t:material ref=@path` would be evaluated for each texture yielded by expression1.
+t:material ref=<texturePath1>} {t:material ref=<texturePath2>} ... {t:material ref=<texturePathN>}
+```
+In that specific query this would be equivalent to running:
+```
+{t:material ref={t:texture town}}
+```
 
-If I run the query `t:texture` in my project I get this:
+![alt_text](images/map.png "image_tooltip")
 
-![](search-expression/img/textures.png)
+## select
 
-If I use `select`, I can generate a new set of items where the label is the path and where the description becomes the label:
+```
+select(<set>, selectorForLabel, selectorForDesc, otherSelectors...)
+```
 
-`select{t:texture, @path, @label}`
+Select is a function similar to SQL Select or LINQ Select: from a given set of search items it creates a new set of search items and extracts or transforms properties of the original set. 
 
-![](search-expression/img/select_label_desc.png)
+The second parameter (selectorForLabel) of the select function will assign the selected value to the **label** of the new item. The third parameter (selectorForDesc) will assign the selected value to the **description** of the new item.
 
-The last selector will also specify the `value` of the item. For the example `select{t:texture, @path, @label}` this means `@label` will also become the `@value` of the SearchItem. So evaluating:
+The last selector in a select function will also specify the `value` of the item
 
-`print{@value, select{t:texture, @path, @label}}` would print
+### Example
 
-`[mobile_friendly.png,non_mobile_friendly.png]` in the console.
+Running the query `t:texture` in a project:
 
-Selectors of a `select` function can also be function themselves. Selectors in those functions will be evaluated according to the SearchItem being processed. The following example reads as follow
+![alt_text](images/simple_query.png "image_tooltip")
 
-`select{t:texture, @path, count{t:prefab ref=@id}}` 
+Using `select`, generates a new set of items where the label is the path and where the description becomes the size of the texture:
 
-1) For each texture in myproject create a new SearchItem (`t:texture`)
-2) whose label is equal to the @path of the texture (`@path`)
-3) and whose description is equal to how manu prefab are referring to that texture (`count{t:prefab ref=@id}`). In that example `@id` refers to the `SearchItem.id` of each texture item.
+```
+select{t:texture, @path, @size}
+```
 
-![](search-expression/img/select_texture_with_dynamic_selector.png)
+![alt_text](images/select.png "image_tooltip")
 
-You can assign property value to SearchItem field if you use the alias operator. In the example below:
+The last selector used in a select statement also sets the value of the item. Switch to the Table view to see how the search expression replaces the  label and description sets the value:
 
-`print{"@pow", select{t:script, @path as pow}}` -> {'NewBehavior.cs', `PlayerInput.cs`}
+![alt_text](images/select_table.png "image_tooltip")
 
-This will extract the `@path` property from a SearchItem and assign it to the SearchItem field named `pow` in the new SearchItem created by the `select` function.
+### Example
 
-### Append
+Selectors of a `select` function can also be functions themselves. Selectors in these functions are evaluated according to the search item being processed.
 
-Append works like `select` but instead of returning new items, it adds new properties through selector usage to the existing items.
+select{t:texture, @path, count{t:material ref=@path}}
 
-`append(<set>, selectorForLabel, selectorForDesc, otherSelectors...)`
+1. For each texture in the project, create a new search item (`t:texture`)
+2. whose label is equal to the @path of the texture (`@path`)
+3. and whose description and value are equal to how many materials are referring to that texture (count{t:prefab ref=@path}). Where @path refers to the file path of each texture item.
 
-### GroupBy
+![alt_text](images/select_sub_expression.png "image_tooltip")
 
-`groupBy{set, selector}` -> `{multiple sets of items grouped by their selector}`
+### Example
 
-Let's say I would like to count the number of assets for each types in my project. How can I do this?
+You can assign a property value to a search item field if you use the alias operator.
 
-`select{a:assets, @type}` -> `{new set of items with only a @type field}`
+`print{"@mypath", select{t:script, @path as mypath}}` -> {NewBehavior.cs, `PlayerInput.cs`}
 
-`distinct{select{a:assets, @type}}` -> `{sets of items with one of each type}`
+This expression reads like:
 
-The following [Query Expression](#query-expression.html)
+1. For each script in my project create a new item (t:script)
+2. Create a new property called mypath in the item and assign it the value of the selector @path.
+3. Use the print function to print on the console the value of the @mypath selector.
 
-`t=distinct{select{a:assets, @type}}` would expand to `t=<assetType1> t=<assetType2> ... t=<assetTypeN>`
+## union
 
-By using the Expand Operator](#expand-operator.html) counting the number of each type will be :
+```
+union{sets...} -> {Unified set of all unique elements in all sets}
+```
 
-`count{...t=distinct{select{a:assets, @type}}}` -> `{numberOfAssetType1, numberOfAssetType2, .. numberOfAssetTypeN}`
+Create a set of all elements found in all sets passed as parameter. Note that no duplicate of elements are kept. This is equivalent to _distinct_.
 
-`GroupBy` function coupled with  allows you an easier way of doing the above by grouping automatically items according to a Selector. In the example below it creates set of items of the same types. And the [Expand Operator](#expand-operator.html) allows you to expand this flat set of items into multiple sets of the same type.
+### Example
 
-`count{...groupBy{a:assets, @type}}` -> `{numberOfAssetType1, numberOfAssetType2, .. numberOfAssetTypeN}`
+This example shows that duplicate are removed.
+```
+union{[1,2,3], [3,4,5]} -> {1,2,3,4,5} 
+```
 
-### Where
+### Example
+```
+union{*.mat, t:shader} -> {all materials and shaders in the project}
+```
 
-`where{set, filterString | selector}` 
+## distinct
+
+```
+distinct{sets...} -> {Unified set of all unique elements in all sets}
+```
+
+Create a set of all elements found in all sets passed as parameters. Note that no duplicate of elements are kept. This is equivalent to _union_.
+
+### Example
+
+This example shows that duplicates are removed.
+```
+distinct{[1,2,3], [3,4,5]} -> {1,2,3,4,5} 
+```
+
+### Example
+```
+distinct{*.mat, t:shader} -> {all materials and shaders in the project}
+```
+
+### Example
+
+Select the @type of each asset in my index named: _project_ and keep a single asset of each type since duplicate are computed according to the @value of an item.
+```
+distinct{select{a:project, @type}}
+```
+
+## except
+
+
+```
+except{set, sets...} -> {New set of elements}
+```
+
+
+Takes all elements in _set_ that are not in any of the _sets_ passed as parameters. 
+
+
+### Example
+
+except{[1,2,3,4,5], [2,3], [5], [6]} -> {1,4}
+
+
+### Example
+
+except{t:prefab, t:prefab ref=select{t:texture, @path}}
+
+
+## intersect
+
+
+```
+intersect{sets...} -> {elements that are in all sets}
+intersect{sets…, selector} -> {elements whose selector value is contained in all sets}
+```
+
+
+Create a new set of elements whose @value is contained in all sets. If a selector is passed as parameter the selector value is used to compare elements.
+
+
+### Example
+
+_intersect{[1,2,3,4,5], [3, 5], [6, 3]} -> {3}_
+
+
+### Example
+
+Find all textures whose size is bigger than 4000 bytes and intersect with all texture whose path contains the word _rock._
+
+_intersect{t:texture size>4000, t:texture @path:rock}_
+
+
+## first
+
+
+```
+first{sets...} -> {all first element in each sets}
+first{count, sets...} -> {first count elements in each sets}
+```
+
+
+Returns a set of the first element found in each sets passed as parameter. If _count_ is passed as parameter, will take the first _count_ element in each sets.
+
+
+### Example
+
+_first{[3, 4,5], [9, 28, 3]} -> {3,9}_
+
+
+### Example
+
+_first{3, [9, 28, 3, 4, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7]} -> {9, 28, 3, 1, 2, 3}_
+
+
+### Example
+
+Sort all fbx files in my project by descending order and take the 3 biggest.
+
+first{3,sort{*.fbx, @size, desc}}
+
+
+## last
+
+
+```
+last{sets...} -> {all last element in each sets}
+last{count, sets...} -> {last count elements in each sets}
+```
+
+
+Returns a set of the last element found in each sets passed as parameter. If _count_ is passed as parameter, will take the last _count_ elements in each sets.
+
+
+### Example
+
+_last{[3, 4,5], [9, 28, 3]} -> {5, 3}_
+
+
+### Example
+
+_last{3, [9, 28, 3, 4, 6, 7, 8, 9], [1, 2, 3, 4, 5, 6, 7]} -> {7,8,9,5,6,7}_
+
+
+### Example
+
+Sort all fbx files in my project by ascending order and take the 3 biggest (the last ones)
+
+last{3,sort{*.fbx, @size}}
+
+
+## sort
+
+
+```
+sort{set, selector} -> {set of items sorted in ascending order according to selector value}
+sort{set, selector, desc} -> {set of items sorted in descending order according to selector value}
+```
+
+
+Sort a set of item according to a selector value in descending or ascending order.
+
+
+### Example
+
+Sort this set in ascending order (from smallest to largest).
+```
+sort{[4,2,7,5,8,1,9], @value} -> {1,2,4,5,7,8,9}
+```
+
+### Example
+
+Sort this set in descending order (from largest to smallest).
+```
+sort{[4,2,7,5,8,1,9], @value, desc} -> {9,8,7,5,4,2,1}
+```
+
+### Example
+
+Sort all textures in my project according to their @size in descending order (from largest to smallest).
+```
+sort{t:texture, @size, desc}
+```
+
+# Math functions
+
+## avg
+
+```
+avg{selector, sets...} -> {Average of selector value in each set}
+avg{set...} -> {Average of @value in each set}
+```
+
+Find the average value of each item in each set passed as parameters.
+
+### Example
+```
+avg{[1,2,3,4, 5,6], [1, 1, 1], []} -> {3.5, 1, 1}
+```
+
+### Example
+```
+avg{@size, t:texture, t:material} -> {1100576, 3618}
+```
+## count
+
+```
+count{sets...} -> {count of each set}
+```
+
+Count the number of results in each set passed as parameters.
+
+### Example
+```
+count{t:texture, t:material} -> {359, 194}
+```
+
+![alt_text](images/count_as.png "image_tooltip")
+
+### Example
+
+From my index named “assets”, group assets by type and count each of those asset groups. Take the 5 biggest groups.
+```
+first{5, sort{count{...groupBy{a:assets, @type}}, @value, desc}}
+```
+
+
+<p id="gdcalert17" ><span style="color: red; font-weight: bold">>>>>>  gd2md-html alert: inline image link here (to images/image17.png). Store image on your image server and adjust path/filename/extension if necessary. </span><br>(<a href="#">Back to top</a>)(<a href="#gdcalert18">Next alert</a>)<br><span style="color: red; font-weight: bold">>>>>> </span></p>
+
+![alt_text](images/first.png "image_tooltip")
+
+## max
+
+```
+max{sets...} -> {max value element in each set}
+max{selector, sets...} -> {max selector value element in each set}
+```
+
+Find the maximum @value for each set passed as parameters. If a selector is passed as parameter, find the element with maximum @selector value.
+
+### Example
+```
+max{[1,2,3,4,5,6], [2,4,5]} -> {6, 5}
+```
+
+### Example
+
+Find the biggest png and the biggest jpg.
+```
+max{@size, *.png, *.jpg} -> {<biggest png>, <biggest jpg>}
+```
+
+## min
+
+
+```
+min{sets...} -> {min value element in each set}
+min{selector, sets...} -> {min selector value element in each set}
+```
+
+Find the minimum @value for each set passed as parameters. If a selector is passed as parameter, find the element with minimum @selector value.
+
+### Example
+```
+min{[1,2,3,4,5,6], [2,4,5]} -> {1, 2}
+```
+
+### Example
+
+Find the smallest png and the biggest jpg.
+```
+min{@size, *.png, *.jpg} -> {<smallest png>, <smallest jpg>}
+```
+
+## sum
+
+```
+sum{sets...} -> {sum of all elements in each set}
+sum{selector, sets...} -> {sum of all elements in each set}
+```
+
+Find the sum @value of each item in each set passed as parameters. If a selector is passed as parameter, find the sum @selector value of each element in each set.
+
+### Example
+```
+sum{[1,2,3,4,5,6], [2,4,5]} -> {21, 11}
+```
+Example
+
+Find the sum of all textures @size in a project.
+```
+sum{@size, t:texture}
+```
+
+# Filtering
+
+## where
+
+```
+where{set, filterString | selector} -> {filtered set of items}
+```
 
 Where is a general filtering function that accepts a selector or a string containing selector usage and operators (>, ==, ...) to filter elements of a set and returns the new filtered set.
 
-This example filter out numbers according to their value:
-`where{[1,2,3,4,5,6,7,8,9,10], '@value>4 and @value<9'}` -> `{5,6,7,8}`
+### Example
 
-This example find all audio clip containing the word `effect`:
-`where{t:AudioClip, @path:effect}`
+Filtering out numbers according to their value:
 
-### Map
+```
+where{[1,2,3,4,5,6,7,8,9,10], '@value>4 and @value<9'} -> {5,6,7,8}
+```
 
-`map{set, <string containing selectors to replace>}`
+### Example
 
-The map operator is a functional way of expressing [Query Expression](#query-expression.html).
+Finding all audio clips containing the word `effect` in their path:
 
-The following example:
+```
+where{t:AudioClip, @path:effect}
+```
 
-`map{t:texture, t:prefab ref=$id}` -> `{t:prefab ref=<textureId1>} {t:prefab ref=<textureId2>} ... {t:prefab ref=<textureIdN>}`
+## eq
 
-will run the query `t:prefab ref=$id` for each of the texture returned by `t:texture`.
+```
+eq{set, value} -> {all elements equal to value}
+eq{set, selector, value} -> {all selector value equal to value}
+```
 
-This is equivalent to running:
+Filter a set of element by keeping those **equal** to a given value.
 
-`{t:prefab ref={t:texture}}`
+### Example
+
+_eq{[2,4,5,6,4,3], 4}_ -> {4,4} this is equivalent to :
+
+_where{[2,4,5,6,4,3], “@value=4”}_
+
+### Example
+
+Find all textures with a #width serialized property of 256.
+
+_eq{t:texture, #width, 256} _this is equivalent to
+
+_t:texture #width=256_
+
+## gt
+
+```
+gt{set, value} -> {all elements greater than value}
+gt{set, selector, value} -> {all elements with selector value greater than value}
+```
+
+Filter a set of element by keeping those **greater than** a given value.
+
+### Example
+```
+gt{[2,4,5,6,4,3], 4} -> {5,6}
+```
+
+## gte
+
+```
+gte{set, value} -> {all elements greater or equal than value}
+gte{set, selector, value} -> {all with a selector value greater or equal than value}
+```
+
+Filter a set of element by keeping those **greater than or equal** to a given value.
+
+### Example
+
+_gte{[2,4,5,6,4,3], 4}_ -> {4,5,6,4}
+
+## lw
+
+```
+lw{set, value} -> {all elements lower than value}
+lw{set, selector, value} -> {all elements with selector value lower than value}
+```
+
+Filter a set of element by keeping those **lower than** a given value.
+
+### Example
+
+_lw{[2,4,5,6,4,3], 4}_ -> {2,3}
+
+## lwe
+
+```
+lwe{set, value} -> {all elements lower or equal than value}
+lwe{set, selector, value} -> {all with a selector value lower or equal than value}
+```
+
+Filter a set of element by keeping those **lower than or equal** to a given value.
+
+### Example
+
+_lwe{[2,4,5,6,4,3], 4}_ -> {2,4,3,4}
+
+## neq
+
+```
+neq{set, value} -> {all elements not equal to value}
+neq{set, selector, value} -> {all selector value not equal to value}
+```
+
+Filter a set of element by keeping those **not equal** to a given value.
+
+### Example
+
+_neq{[2,4,5,6,4,3], 4}_ -> {2,5,6,3}
 
 
-## Query Examples
+# Utility
 
-These are some examples to show how SearchExpression can be used to solve complex request in a project.
+## print
 
-- Count prefab usage in scenes and sort by highest usage: 
+```
+print(formatString | selector, set)
+```
 
-    `sort{select{p: t:prefab *.prefab, @path, count{a:sceneIndex ref:@path} as count}, @count, "desc"}`
+Print takes a format string (or a selector) and a set of items and prints the formatted results of each item in the console. This can be useful to debug the values of an item.
 
-- Sort and count all asset types
+In a project, the expression:
 
-    `sort{count{...groupby{a:assets, @type}}, @value, desc}`
+print{'path=@path', t:texture}
 
-- Find the mesh with the most vertices (assuming you have the @vertices Selector available in your project).
+would print the following in the console window:
 
-    `first{sort{t:mesh, @vertices, desc}}`
+```
+[path=Assets/Editor/Content/CustomObjectIndexersTests/mobile_friendly.png,path=Assets/Editor/Content/CustomObjectIndexersTests/non_mobile_friendly.png]
+```
 
-- Sort all mesh by their vertex count
+### Example
 
-    `sort{select{h: t:mesh, @path, @vertices}, @vertices, desc}`
+_print{@value, [1,2,3,4]}_ would print [1,2,3,4] in the console window.
 
-- Count the number of vertices for all meshes
+## format
 
-    `sum{select{h:t:mesh, @vertices}}`
+```
+format{expression} -> {set of items where the value is converted to a string}
+format{formatString, expression} -> {set of items where the value is set by applying a format string}
+```
 
-- Find all assets referencing a mesh
+Format can be used in two ways. When only a single expression argument is used it will try to convert the current @value of an item to a string representation.
 
-    `ref=select{p:t:mesh, @path}`
+If format is used with a format string, it will replace all selectors in the format string with the selected value of the item and set this formatted string in the @value of the item.
 
-- List prefab scene references count
+### Example
 
-    `select{p: *.prefab, @path, count{p: a:sceneIndex ref="@path"} as count}`
+_print{format{“value=@value”, [1,2,3,4]}}_ would print [“value=1”,”value=2”,”value=3”,”value=4”] in the console window.
 
+## alias
 
-## All evaluators 
+```
+alias{set, aliasName} -> {each element in set gets assigned an aliasName}
+alias{set, formatString} -> {each element in set gets assigned an alias computed from the formatString}
+```
 
-### Primitives
-- Alias{Iterable, Text | Selector | Iterable}: Set expression alias | Hints: AlwaysExpand
-- Constant{Literal | Function}: Returns the first result for each expressions.
-- Query{No signature}:  | Hints: ExpandSupported
-- Selector{Literal | Selector}: 
-- Set{Variadic | Iterable}: Returns a set of elements from any expressions
-- Text{No signature}: Convert the text of any expression to a literal string.
+This function effectively assigns an alias to an expression. This is equivalent to using the “as” keyword. For example:
 
-### Set Manipulation
-- Append{No signature}: Add selected values to expression results.
-- Distinct{Variadic | AnyExpression}: Produces the unique set union of multiple expressions.
-- Except{Iterable, Variadic | Iterable}: Produces the set difference of two sequences.
-- First{Number, Variadic | Iterable}: Return the first result for each expressions.
-    - {Variadic | Iterable} 
-- GroupBy{Iterable, Optional | Selector}: Group search result by a specified @selector | Hints: ExpandSupported
-- Intersect{No signature}: Produces the set intersection of two sequences.
-- Last{Number, Variadic | Iterable}: Return the last result for each expressions.
-    - {Variadic | Iterable} 
-- Union{Variadic | AnyExpression}: Produces the unique set union of multiple expressions.
+_count{t:material as material}_ is equivalent to:
 
-### Transformers
-- Apply{Iterable, Variadic | Text | Function}: Create a chain of transformation for search results. | Hints: Default, DoNotValidateArgsSignature, ImplicitArgsLiterals
-- Format{Text | Selector, Variadic | AnyValue}: Convert arguments to a string allowing you to format the result.
-    - {Variadic | AnyValue} 
-- Map{Iterable, AnyValue}: Map an expression results to form a new expression using variables.
-- Random{Variadic | Iterable}: Randomly pick a result for each expressions.
-- Select{No signature}: Create new results by selecting which value and property to take.
-- Sort{No signature}: Sort expression results based on a criteria.
+_count{alias{t:material, material}}_
 
-### Predicates
-- Empty{Variadic | AnyValue}: Return true for each elements that is not true(ish).
-- IsTrue{Variadic | AnyValue}: Return true for each elements that is true(ish).
+### Example
 
-### Set Filtering
-- eq{Iterable, Selector, Literal | QueryString}: Keep search results that have an equal value.
-    - {Iterable, Literal | QueryString} 
-- gt{Iterable, Selector, Literal | QueryString}: Keep search results that have a greater value.
-    - {Iterable, Literal | QueryString} 
-- gte{Iterable, Selector, Literal | QueryString}: Keep search results that have a greater or equal value.
-    - {Iterable, Literal | QueryString} 
-- lw{Iterable, Selector, Literal | QueryString}: Keep search results that have a lower value.
-    - {Iterable, Literal | QueryString} 
-- lwe{Iterable, Selector, Literal | QueryString}: Keep search results that have a lower or equal value.
-    - {Iterable, Literal | QueryString} 
-- neq{Iterable, Selector, Literal | QueryString}: Keep search results that have a different value.
-    - {Iterable, Literal | QueryString} 
-- Where{Iterable, Text | Selector | QueryString}: Exclude search results for which the expression is not valid.
+Assign the alias “number” to the elements: 1, 2 and 3.
 
-### Math
-- Avg{Selector, Variadic | Iterable}: Find the average value for each expressions.
-    - {Variadic | Iterable} 
-- Count{Variadic | Iterable}: Count the number of results in an expression.
-- Max{Selector, Variadic | Iterable}: Find the maximum value for each expressions.
-    - {Variadic | Iterable} 
-- Min{Selector, Variadic | Iterable}: Find the minimal value for each expressions.
-    - {Variadic | Iterable} 
-- Sum{Selector, Variadic | Iterable}: Compute the sum value for each expressions.
-    - {Variadic | Iterable} 
+_alias{[1, 2, 3], 'number'} _
 
-### Control Flow
-- If{AnyValue, AnyValue, Optional | AnyValue}: Return a different set of results based on the condition value.
+![alt_text](images/alias.png "image_tooltip")
 
-### Utility
-- Print{Text | Selector, Variadic | Iterable}: Print expression results in the console.
-    - {Variadic | Iterable} 
-- ToBoolean{Variadic | AnyValue}: Convert arguments to booleans.
-- ToNumber{Variadic | AnyValue}: Convert arguments to a number.
+### Example
 
-# Customizing the SearchExpression Language
+Assign and alias dynamically computed from a format string to 1,2 and 3:
 
-The SearchExpression language has been setup to be heavily customizable. We have API to customize all parts of the framework:
+![alt_text](images/alias2.png "image_tooltip")
 
-- Parser : you can register new parser to support new expression tokens delimiters.
-- Evaluator : you can register new Evaluators and use the EvaluatorUtils library to help you batch process SearchItems.
+## constant
 
-Currently all these APIs are internal until we finalize the design of the language.
+```
+constant{value} -> {constant value}
+```
+
+Attempt to convert the value to a constant literal value: either a number, string or boolean. This can use used to disambiguate parameters type in some specific functions.
+
+This expression:
+
+*first{5, t:material}* is equivalent to
+
+*first{constant{5}, t:material}*
+
+## query
+
+```
+query{value} -> {query expression}
+```
+
+Attempt to convert value to a query expression. This can use used to disambiguate parameters type in some specific functions.
+
+*count{t:material}* is equivalent to
+
+*count{query{t:material}}*
+
+## set
+
+```
+set{sets...} -> {set of all elements in all sets}
+```
+
+Create a set of all elements contains in all the sets passed as parameter. This is equivalent to using the “[set, of , element]” notation.
+
+*set{[1, 2,3], [4,5,6]}* is equivalent to:
+
+*[[1,2,3], [4,5,6]]* which is equivalent to:
+
+*[1,2,3,4,5,6]*
+
+## text
+
+```
+text{expression} -> {"text of the expression"}
+```
+
+Create a string out of an expression. This is equivalent to using the “” or ‘’ delimiters.
+
+*[text{hello}]* is equivalent to
+
+*[“hello”]* or *[‘hello’]*
+
+## random
+
+```
+random{sets...} -> {random elements in each set}
+```
+
+Create a set out of a random elements taken from each sets of items passed as parameter.
+
+### Example
+
+This returns a random results in each set:
+```
+random{[1,3,5], [6,4,2]} -> {3, 2}
+```
