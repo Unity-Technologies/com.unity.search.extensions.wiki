@@ -1,6 +1,3 @@
-
-# **Search expressions**
-
 Search expressions allow you to add to the search query language to express complex queries that cross-reference multiple providers, for example, to search for all objects in a scene that use a shader that doesn’t compile.
 
 Search expressions can be chained together to transform or perform set manipulations on Search Items.
