@@ -1,5 +1,3 @@
-# Dependency Viewer
-
 The Dependency Viewer is a new prototype tool that is built on the Search ecosystem. The Dependency Viewer allows a user to always know the dependencies (both *Uses* and *Used by*) of any objects (GameObject or asset) that are currently selected. Also, the Dependency Viewer has a lot of useful reports that inform the user about their project: broken dependencies, missing assets, most used assets, etc.
 
 ## Opening the Dependency Viewer
