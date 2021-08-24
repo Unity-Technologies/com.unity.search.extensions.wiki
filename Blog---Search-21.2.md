@@ -1,5 +1,3 @@
-# Blog - Search 21.2
-
 When opening Unity 21.1 you might have had a small surprise: a new button on the main menu bar.
 
 ![alt_text](blog-search-tour/images/search_button.png "image_tooltip")
