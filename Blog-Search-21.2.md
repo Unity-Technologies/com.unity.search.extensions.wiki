@@ -296,7 +296,7 @@ You can open the json (tvc) report within Unity if you would like to compare mul
 
 When developing for 21.2 we felt the Search Window experience was good enough that it could be used as an Object Picker. We have decided not to replace the Legacy Object picker (at first) but to provide various opt-in ways of using the Search Picker when needed.
 
-The first way to use the Search picker is to decorate objects properties in your [MonoBehaviour](https://docs.unity3d.com/ScriptReference/MonoBehaviour.html) with the [SearchContextAttribute]:
+The first way to use the Search picker is to decorate objects properties in your [MonoBehaviour](https://docs.unity3d.com/ScriptReference/MonoBehaviour.html) with the [SearchContextAttribute](https://docs.unity3d.com/2021.2/Documentation/ScriptReference/Search.SearchContextAttribute.html):
 
 ```cs
 public class Weapon : MonoBehaviour
