@@ -319,6 +319,54 @@ If this setting is set to Advanced, any ObjectField used anywhere in Unity will 
 
 ![alt_text](blog-search-tour/images/replace_all_picker.gif "image_tooltip")
 
+## Search Window Landing Page (new in 22.1)
+
+When opening the Search Window, the Landing page helps you start building a query in a more efficient fashion. 
+
+![alt_text](blog-search-tour/images/landing_page_text_mode.png "image_tooltip")
+
+This page is available when the Search field is empty. It allows these workflows:
+
+- The top section of the Landing page allows to select a search area (AKA a Search provider) for your search. Clicking on a search area block will filter out the queries and recent searches below. Double clicking on a search area block will insert the filter token of this area in the search field to help you narrow down your search.
+
+![alt_text](blog-search-tour/images/landing_page_filtering_text_mode.gif "image_tooltip")
+
+- The middle section shows a list of Queries available for the currently selected Search Area. You can click any of those queries to have them be executed. Those queries are either SearchTemplates: queries generated dynamically for a given Search Area when the [SearchTemplate] attribute is used in code. Or these can be normal SearchQuery that have been tagged with the Scene Template attribute.
+
+Here is how to tag a SearchQuery so it appears in the Landing page:
+
+![alt_text](blog-search-tour/images/landing_page_saving_search_teamplate.gif "image_tooltip")
+
+- The bottom section shows recent queries that match the selected Search Area:
+
+![alt_text](blog-search-tour/images/landing_page_recent_searches.png "image_tooltip")
+
+
+## Query Builder (new in 22.1)
+
+The Search Window can easily be used to type a few characters and help you find some objects quickly. But as we saw above, the Search Language Syntax is rich and powerful and allows for really complicated and precise queries. The trouble is often remembering which filters are available for a specific Search provider or what is the name of a property of a specific type so you can compare it agains a threshold value. 
+
+The new Query Builder workflow should help you craft complicated queries and explore your project:
+
+![alt_text](blog-search-tour/images/query_builder_demo.gif "image_tooltip")
+
+The Query builder can be activated with the builder toggle (see puzzle button next to the Search Field). Notice how the builder workflow plays well with the new Search Landing page:
+
+![alt_text](blog-search-tour/images/landing_page_builder_mode.png "image_tooltip")
+
+When workking with the Builder we suggest double clicking on a Search Area (Search provider) and then type Tab (or press the + button) to get search propositions contextual to that Search provider.
+
+
+![alt_text](blog-search-tour/images/query_builder_narrow_your_search.gif "image_tooltip")
+
+Notice how a Query block can be enabled, excluded or live edited using a decidated Block Editor. In the example if you modify the tweak the size filter the search results update automatically.
+
+### Query builder in Object Picker
+
+We have [seen](##search-picker-new-in-212) it is possible to use the Search window has a more customizable Object picker. the new Query Builder plays well with this workflow as you can pop the Search Picker with an initial query shown as *readonly blocks*:
+
+![alt_text](blog-search-tour/images/query_builder_in_search_picker.gif "image_tooltip")
+
 
 ## Conclusion
 
