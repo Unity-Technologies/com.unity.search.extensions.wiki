@@ -363,7 +363,7 @@ Notice how a Query block can be enabled, excluded or live edited using a decidat
 
 ### Query builder in Object Picker
 
-We have [seen](##search-picker-new-in-212) it is possible to use the Search window has a more customizable Object picker. the new Query Builder plays well with this workflow as you can pop the Search Picker with an initial query shown as *readonly blocks*:
+We have [seen](#search-picker-new-in-212) it is possible to use the Search window has a more customizable Object picker. the new Query Builder plays well with this workflow as you can pop the Search Picker with an initial query shown as *readonly blocks*:
 
 ![alt_text](blog-search-tour/images/query_builder_in_search_picker.gif "image_tooltip")
 
