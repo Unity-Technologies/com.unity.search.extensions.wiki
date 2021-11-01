@@ -43,7 +43,7 @@
 ### Show me all assets used in selected prefab
 `p: ref=”Assets/LEGO/Prefabs/LEGO Models/Buildings/Fence.prefab”`
 
-![query](query-examples/in_project_ref_fence.png)
+![query](query-examples/in_project_reference_fence.png)
 
 ### [Find all scene objects with missing scripts](https://github.com/Unity-Technologies/com.unity.search.extensions/pull/9)
 `p: missing:scripts scene="Assets/Scenes/Test/SampleScene.unity"`
