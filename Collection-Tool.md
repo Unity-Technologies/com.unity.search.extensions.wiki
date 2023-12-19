@@ -101,7 +101,7 @@ Notice that when you open the Column Selection tool we try to populate it with a
 
 You can even write your own [ColumnProvider](https://docs.unity3d.com/ScriptReference/Search.SearchColumnProviderAttribute.html) which allows you to provide custom column UI and behavior.
 
-2- When a column is added, we automatically try to find the best format for that column. We have multiple column format that defines how to display (and edit) the column data. Note that by default, we chose a format that is read only and doesn't allow to modify the column values. Two formats allow you to easily modify column cells: `SerializedProperty` and `MaterialProperty` format.
+2- When adding a column you can tweak its format which decides how the column values are displayed (or edited). Two formats allow you to easily modify column cells: `SerializedProperty` and `MaterialProperty` format.
 
 ![](CollectionTool/search_table_changing_column_format.gif)
 
