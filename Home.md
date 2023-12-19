@@ -3,7 +3,7 @@ Welcome to the com.unity.search.extensions wiki!
 If you want to know more about:
 
 - [[Search Syntax|search syntax]]
-- [[Search Window Workflows|Search-Features-Walkthrough]] 
+- [[Search Window Workflows|Search Features Walkthrough]] 
 - [[Dependency Viewer|dependency viewer]]
 - [[Search Expression|search expressions]]
 - [[Query examples|query examples]]
