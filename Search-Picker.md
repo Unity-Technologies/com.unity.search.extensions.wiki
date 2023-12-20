@@ -8,10 +8,10 @@ Good news: Unity already supports this workflow through the Advanced Object Pick
 - All the filters can be easily found using the Visual Query Builder:
 ![filters](SearchPicker/SearchPicker_filters.png)
 
- We will explore how you can customize Unity to use this Advanced Picker both trough Editor Preferences and APIs. All of the code presented in this article comes from [Samples](https://github.com/Unity-Technologies/com.unity.search.extensions/tree/main/projects/Samples) project of the [SearchExtension](https://github.com/Unity-Technologies/com.unity.search.extensions) package.
+ We will explore how you can customize Unity to use this Advanced Picker both trough Editor Preferences and APIs. All of the code presented in this article comes from the [Samples](https://github.com/Unity-Technologies/com.unity.search.extensions/tree/main/projects/Samples) project of the [SearchExtension](https://github.com/Unity-Technologies/com.unity.search.extensions) package.
 
 ## SearchContextAttribute
-When creating a new component referencing UnityEngine.Object you can use the [SearchContextAttribute](https://docs.unity3d.com/ScriptReference/Search.SearchContextAttribute.html) to specify that you want to use the Advanced picker.
+When creating a new component referencing UnityEngine.Object you can use the [SearchContextAttribute](https://docs.unity3d.com/ScriptReference/Search.SearchContextAttribute.html) to specify that you want to use the Advanced Picker.
 
 ```cs
 // You can specify an initial query, a search provider and some SearchViewFlags
@@ -31,7 +31,7 @@ The biggest advantage of using a [SearchContextAttribute](https://docs.unity3d.c
 
 The [Picker_SearchContext.cs](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/projects/Samples/Assets/Scripts/Picker_SearchContext.cs) file contains multiple usages of SearchContextAttribute:
 
-Find all scripts where the Picker is in ListView.
+### Find all scripts where the Picker is in ListView.
 ```cs
 [SearchContext("p:t:script", "asset", SearchViewFlags.ListView)]
 public MonoScript myProjectScript;
@@ -39,7 +39,7 @@ public MonoScript myProjectScript;
 ![exa](SearchPicker/SearchContext_script_listview.png)
 
 
-Find all scripts in Assets or in Packages with the word "overlay" in their name
+### Find all scripts in Assets or in Packages with the word "overlay" in their name
 ```cs
 [SearchContext("p:t:script overlay", "adb", SearchViewFlags.Packages | SearchViewFlags.CompactView)]
 public MonoScript myPackageScript;
@@ -47,20 +47,22 @@ public MonoScript myPackageScript;
 ![exa](SearchPicker/SearchContext_script_package_compact.png)
 
 
-Find all materials with a shader that contains the word `New`
+### Find all materials with a shader that contains the word `New`
 ```cs
 [SearchContext("p:shader:New", assetProviders, SearchViewFlags.HideSearchBar)]
 public Material materialNoSearchBar;
 ```
 ![exa](SearchPicker/SearchContext_material_no_searchbar.png)
 
- Find all shaders with the word `unlit` in their name
+### Find all shaders with the word `unlit` in their name
 ```cs
 [SearchContext("p:t:shader unlit", "asset", SearchViewFlags.OpenInBuilderMode | SearchViewFlags.ListView)]
 public Shader unlitShader;
 ```
 ![exa](SearchPicker/SearchContext_unlit_shader.png)
 
+
+### SearchContext and SearchExpression
 This one example is a bit more complex and powerful. It uses the `ref:` filter and the [SearchExpression](https://docs.unity3d.com/Manual/search-expressions.html) language to find *all materials* referencing *any shaders* with unlit in their name.
 
 ```cs
@@ -72,8 +74,8 @@ public Material materialWithUnlitShader;
 
 If you want to dig deeper in SearchExpression and what this powerful query language allows feel free to read this [primer](https://github.com/Unity-Technologies/com.unity.search.extensions/wiki/Search-Expressions).
 
-
-If you have read my previous article about [SearchQueryAsset](https://github.com/Unity-Technologies/com.unity.search.extensions/wiki/Collection-Tool), you know these asset can encapsulate a query and all its view state. You can use the path or guid of a SearchQuery to setup an Advanced Picker:
+### SearchContext and SearchQueryAsset
+If you have read my previous article about [SearchQueryAsset](https://github.com/Unity-Technologies/com.unity.search.extensions/wiki/Collection-Tool), you know these assets can encapsulate a query and its view state. You can use the path or guid of a SearchQuery to setup an Advanced Picker:
 
 ```cs
 // Open Picker with a preloaded SearchQueryAsset specified by its path
@@ -86,7 +88,8 @@ public Sprite searchQueryGuidSprite;
 ```
 ![exa](SearchPicker/SearchContext_searchquery.png)
 
-This example is even more crazy in that it uses QueryBuilder marker language to specify a constrained list of 3 types to show in the Type DropDown.
+### Custom Query Builder Types Selector
+This example is even more crazy: it uses the VisualQueryBuilder marker language to specify a constrained list of 3 types to show in the Type DropDown.
 ```cs
 [SearchContext("p: t:<$list:Texture2D, [Texture2D, Material, Shader]$>", "asset", SearchViewFlags.OpenInBuilderMode | SearchViewFlags.DisableBuilderModeToggle)]
 public UnityEngine.Object myObjectOfConstrainedTypes;
@@ -102,7 +105,7 @@ If the `Advanced` Object Selector is chosen AND if the `Default Advanced Selecto
 
 ![exa](SearchPicker/general_advanced_picker.gif)
 
-If you either do not want the Advanced Picker for all workflows or you would like an custom Advanced Picker for a specific Unity Types: the [AdvancedObjectSelectorAttribute](https://docs.unity3d.com/ScriptReference/SearchService.AdvancedObjectSelectorAttribute.html) has got you covered. This attribute allows you to define a function that will ley you customize an AdvancedPicker for *all usages* of a specific type.
+If you either do not want the Advanced Picker for all workflows or you would like a custom Advanced Picker for a specific Unity Types: the [AdvancedObjectSelectorAttribute](https://docs.unity3d.com/ScriptReference/SearchService.AdvancedObjectSelectorAttribute.html) has got you covered. This attribute allows you to define a function that will let you customize an AdvancedPicker for *all usages* of a specific type.
 
 The [Picker_AdvancedMaterialSelector.cs](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/projects/Samples/Assets/Editor/PickerExamples/Picker_AdvancedMaterialSelector.cs) in the SearchExtensions package has a nice example of such usage:
 
@@ -165,23 +168,29 @@ static void SelectObject(AdvancedObjectSelectorEventType evt, in AdvancedObjectS
 }
 ```
 
-Basically you will need to register an [AdvancedObjectSelectorValidatorAttribute](https://docs.unity3d.com/ScriptReference/SearchService.AdvancedObjectSelectorValidatorAttribute.html) to tell the system that it should use your custom Advanced Picker for a specific type (in the example above: `Material`). Then register an [AdvancedObjectSelectorAttribute](https://docs.unity3d.com/ScriptReference/SearchService.AdvancedObjectSelectorAttribute.html) to create a [SearchContext](https://docs.unity3d.com/ScriptReference/Search.SearchContext.html) who handles the initial query customization. After that, create a [SearchViewState](https://docs.unity3d.com/ScriptReference/Search.SearchViewState.html) to further customize the appearance of the Picker View. Finally use the [SearchService](https://docs.unity3d.com/ScriptReference/Search.SearchService.html) to [show the picker](https://docs.unity3d.com/ScriptReference/Search.SearchService.ShowPicker.html)!
+Basically you will need to do this:
 
-This Advanced Picker Selector will be visible in the Search Preference page where you can enabled or disable it:
+1) Register an [AdvancedObjectSelectorValidatorAttribute](https://docs.unity3d.com/ScriptReference/SearchService.AdvancedObjectSelectorValidatorAttribute.html) to tell the system that it should use your custom Advanced Picker for a specific type (in the example above: `Material`).
+
+2) Then register an [AdvancedObjectSelectorAttribute](https://docs.unity3d.com/ScriptReference/SearchService.AdvancedObjectSelectorAttribute.html) to create a [SearchContext](https://docs.unity3d.com/ScriptReference/Search.SearchContext.html) who handles the initial query customization.
+
+3) After that, create a [SearchViewState](https://docs.unity3d.com/ScriptReference/Search.SearchViewState.html) to further customize the appearance of the Picker View. 
+
+4) Finally use the [SearchService](https://docs.unity3d.com/ScriptReference/Search.SearchService.html) to [show the picker](https://docs.unity3d.com/ScriptReference/Search.SearchService.ShowPicker.html)!
+
+This Advanced Picker Selector will be visible in the Search Preference page where you can enable or disable it:
 
 ![exa](SearchPicker/AdvancedPicker_selector.png)
 
-Now when clicking on any Material you will get this: 
+Now when clicking on *any* Material `ObjectField` you will get this: 
 
 ![exa](SearchPicker/AdvancedPicker_material_unlit.png)
 
 ## Advanced Picker from an EditorWindow
 
-If you have a custom [EditorWindow](https://docs.unity3d.com/ScriptReference/EditorWindow.html) or a custom [Inspector](https://docs.unity3d.com/ScriptReference/Editor.html) you can embed an Advanced Picker in it.
+If you have a custom [EditorWindow](https://docs.unity3d.com/ScriptReference/EditorWindow.html) or a custom [Inspector](https://docs.unity3d.com/ScriptReference/Editor.html) you can embed an Advanced Picker in it. We have seen above that you can invoke the Advanced Picker with the [SearchService](https://docs.unity3d.com/ScriptReference/Search.SearchService.html). But did you know that the [ObjectField](https://docs.unity3d.com/ScriptReference/Search.ObjectField.html) supports being initialized with a [SearchContext](https://docs.unity3d.com/ScriptReference/Search.SearchContext.html)?
 
-We have seen above that you can invoke the Advanced Picker with the [SearchService](https://docs.unity3d.com/ScriptReference/Search.SearchService.html). But did you know that the [ObjectField](https://docs.unity3d.com/ScriptReference/Search.ObjectField.html) supports being initialized with a [SearchContext](https://docs.unity3d.com/ScriptReference/Search.SearchContext.html)?
-
-The file [Picker_SearchServiceShowPicker.cs](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/projects/Samples/Assets/Editor/PickerExamples/Picker_SearchServiceShowPicker.cs) has a great example of these usages:
+The file [Picker_SearchServiceShowPicker.cs](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/projects/Samples/Assets/Editor/PickerExamples/Picker_SearchServiceShowPicker.cs) has a great example of both of these usages:
 
 ```cs
 public class Picker_SearchServiceShowPicker : EditorWindow
@@ -225,22 +234,22 @@ public class Picker_SearchServiceShowPicker : EditorWindow
 }
 ```
 
-Activating the menu item: `Window/Search/Select Some Material` will pop this *ugly* Window:
+Activating the menu item: `Window/Search/Select Some Material` will pop this *ugly* Window with 2 different Picker workflows:
 
 ![exa](SearchPicker/AdvancedPicker_EditorWindow.gif)
 
 ## Bonus
-One last example for the road: did you know that you could open a new scene in Unity using the Advanced Picker? We tought it could replace the `Ctrl+O` workflow which pops an awful File Dialog (that let you navigate anywhere on disk) but life and its mysteries prevented us to do so. Instead we added this option in the Search main menu:
+One last example for the road: did you know that you could open a new scene in Unity using the Advanced Picker? We tought it could replace the `Ctrl+O` workflow which pops an awful File Dialog (that let you navigate anywhere on disk) but life and its mysteries prevented us to do so. Instead we added this option in the `Window/Search` main menu:
 
 ![exa](SearchPicker/AdvancedPicker_scene_menu.png)
 
 ![exa](SearchPicker/AdvancedPicker_scene.png)
 
-Bonus points if you noticed you could even access the [Scene Templates](https://docs.unity3d.com/Manual/scene-templates.html) of your project through the same Picker! Feel free to rebind `Ctrl + O` to this Menu Item:
+Bonus points if you noticed you can even access the [Scene Templates](https://docs.unity3d.com/Manual/scene-templates.html) of your project through the same Picker! Feel free to rebind `Ctrl + O` to this Menu Item:
 
 ![exa](SearchPicker/AdvancedPicker_scene_shortcut.png)
 
 
 ## Conclusion
 
-I hope this gave you a good overview of the benefits of using an Advanced Picker to create more precise query allowing you to pick object more rapidly. There are various APIs available to tailor the Advanced Picker to your needs and many internal teams within Unity are converting there Object Selection workflows to use the Advanced Picker.
+I hope this gave a good overview of the benefits of using an Advanced Picker to create more precise query allowing you to pick object more rapidly. There are various APIs available to tailor the Advanced Picker to your needs and many internal teams within Unity are converting their Object Selection workflows to use the Advanced Picker.
