@@ -30,7 +30,7 @@ But as a user you might want to add more to the index. Here are some reasons why
 - You want to add properties for types that are not SerializedObject (like json) or you want to be able to search *hidden* properties (like shader tags).
 
 ## Writing a CustomObjectIndexer
-Here is the code from ShaderIndexing.cs, a new custom indexer I added to the SearchExtensions package:
+Here is the code from [ShaderIndexing.cs](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package/Indexing/ShaderIndexing.cs), a new custom indexer I added to the SearchExtensions package:
 
 ```cs
 using UnityEngine;
