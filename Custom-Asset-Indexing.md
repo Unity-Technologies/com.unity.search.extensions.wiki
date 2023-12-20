@@ -1,5 +1,3 @@
-# Custom Asset Indexing
-
 ## Asset Indexation
 
 In order to allow quick resolving of all sorts of asset queries (even queries based in SerializedProperties) the Search backend has its own Asset Indexer.
