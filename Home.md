@@ -3,9 +3,11 @@ Welcome to the com.unity.search.extensions wiki!
 If you want to know more about:
 
 - [[Search Window Workflows|Search Features Walkthrough]] 
+- [[SearchQuery Collection|Collection Tool]]
+- [[Asset Indexation FAQ|Asset Indexation FAQ]]
 - [[Search Syntax|search syntax]]
 - [[Search Expression|search expressions]]
-- [[SearchQuery Collection|Collection Tool]]
+
 - [[Query examples|query examples]]
 
 We have built a prototype of a Dependency View based on the Search Window UI and backend.
