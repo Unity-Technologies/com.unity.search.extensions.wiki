@@ -1,10 +1,8 @@
-## Asset Indexation
-
 In order to allow quick resolving of all sorts of asset queries (even queries based in SerializedProperties) the Search backend has its own Asset Indexer.
 
 The settings of your project indexing are handled through the [Index Manager](https://docs.unity3d.com/Manual/search-index-manager.html).
 
-Here is a quick summary of what each inex options allows: 
+Here is a quick summary of what each index options allows: 
 
 - Types: Indexes the object types information.
 - Properties: Indexes all properties ([SerializedProperty](https://docs.unity3d.com/ScriptReference/SerializedProperty.html) and [MaterialProperty](https://docs.unity3d.com/ScriptReference/MaterialProperty.html)) of all objects (only top level objects in a Scene or Prefab). Allows you to use the Property filter to search an index.

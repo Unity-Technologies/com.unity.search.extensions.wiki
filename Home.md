@@ -5,6 +5,7 @@ If you want to know more about:
 - [[Search Window Workflows|Search Features Walkthrough]] 
 - [[SearchQuery Collection|Collection Tool]]
 - [[Asset Indexation FAQ|Asset Indexation FAQ]]
+- [[Search Integration|Search Integration]]
 - [[Search Syntax|search syntax]]
 - [[Search Expression|search expressions]]
 

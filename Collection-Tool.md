@@ -1,4 +1,4 @@
-The Search Window is great at finding anything in Unity (Assets, GameObject, Menus, Settings...). But it can be so much more if you put just a little more time with it. It can act as a Collection Tool that can help with lots of Level Editing tasks.
+The [Search Window](https://docs.unity3d.com/Manual/search-overview.html) is great at finding anything in Unity (Assets, GameObject, Menus, Settings...). But it can be so much more if you put just a little more time with it. It can act as a Collection Tool that can help with lots of Level Editing tasks.
 
 ## Search Query Asset
 
