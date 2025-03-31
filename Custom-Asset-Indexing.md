@@ -77,7 +77,7 @@ public static class ShaderIndexing
                 // saveKeyword: false -> Ensure the index keyword list won't be polluted with the ALL keyword VALUES.
                 // exact: false -> Ensure that we support variations (incomplete values) when searching.
                 indexer.IndexProperty<string, Shader>(context.documentIndex, $"{nameof(Shader)}_tag.{tagPropertyName}", tagValue.name, saveKeyword:false, exact:false);
-}
+            }
         }
 
     }
