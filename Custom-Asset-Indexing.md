@@ -102,6 +102,8 @@ Here you can see the `render type` property is available as a QueryBuilder filte
 
 ![Test runner](CustomObjectIndexer/shader_indexing_query_builder.png)
 
+Another example of texture2d custom indexing can be found [here](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package/Indexing/TextureCustomIndexing.cs).
+
 ## CustomObjectIndexer version
 Changing the version of your CustomObjectIndexer **should** trigger indexing of all the assets of the specified type.
 
@@ -121,7 +123,7 @@ public static IEnumerable<CustomIndexationTestCase> GetCustomIndexationTestCases
     yield return new CustomIndexationTestCase("t:script", new string[] { scriptInPackage }, new string[] { scriptInPackage });
 
     var shaderInPackage = "Assets/Materials/SurfaceShader.shader";
-    yield return new CustomIndexationTestCase("t:shader sh_rendertype=opaque", shaderInPackage, true);
+    yield return new CustomIndexationTestCase("t:shader shader_tag.rendertype=opaque", shaderInPackage, true);
 
     // Add your custom indexer tests here:
 }
