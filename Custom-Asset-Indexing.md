@@ -92,11 +92,15 @@ If you use [IndexProperty](https://docs.unity3d.com/ScriptReference/Search.Objec
 
 A property can be searched with the following syntax:
 
-- `<propertyname>=<exactpropertyvalue>` (Ex: `sh_rendertype=opaque`)
-- `<propertyname>:<partialpropertyvalue>` (Ex: `sh_rendertype:opaq` or `sh_rendertype:opaque`)
+- `<propertyname>=<exactpropertyvalue>` (Ex: `shader_tag.rendertype=opaque`)
+- `<propertyname>:<partialpropertyvalue>` (Ex: `shader_tag.rendertype:opaq` or `shader_tag.rendertype:opaque`)
 
 See [Search Query Operators](https://docs.unity3d.com/Manual/search-query-operators.html) for more details.
 
+
+Here you can see the `render type` property is available as a QueryBuilder filter:
+
+![Test runner](CustomObjectIndexer/shader_indexing_query_builder.png)
 
 ## CustomObjectIndexer version
 Changing the version of your CustomObjectIndexer **should** trigger indexing of all the assets of the specified type.
