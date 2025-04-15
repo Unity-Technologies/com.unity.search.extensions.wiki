@@ -26,7 +26,7 @@ But as a user you might want to add more to the index. Here are some reasons why
 - You want to add properties for types that are not SerializedObject (like json) or you want to be able to search *hidden* properties (like shader tags).
 
 ## Writing a CustomObjectIndexer
-Here is the code from [ShaderIndexing.cs](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package/Indexing/ShaderIndexing.cs), a new custom indexer I added to the SearchExtensions package:
+Here is the code from [ShaderIndexing.cs](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package-examples/Editor/CustomIndexers/ShaderIndexing.cs), a new custom indexer I added to the SearchExtensions package:
 
 ```cs
 using UnityEngine;
@@ -102,7 +102,7 @@ Here you can see the `render type` property is available as a QueryBuilder filte
 
 ![Test runner](CustomObjectIndexer/shader_indexing_query_builder.png)
 
-Another example of texture2d custom indexing can be found [here](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package/Indexing/TextureCustomIndexing.cs).
+Another example of texture2d custom indexing can be found [here](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package-examples/Editor/CustomIndexers/TextureCustomIndexing.cs).
 
 ## CustomObjectIndexer version
 Changing the version of your CustomObjectIndexer **should** trigger indexing of all the assets of the specified type.
@@ -113,7 +113,7 @@ CustomObjectIndexer are evaluated in the AssetWorker process which is NOT the Un
 
 In order to improve on this workflow, I added to the [Search Extension package](https://github.com/Unity-Technologies/com.unity.search.extensions) a bunch of test utilities to allow you to debug this.
 
-The file [CustomIndexationTests](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package/Indexing/CustomIndexationTests.cs) contains a test function that you can extend with your own test case:
+The file [CustomIndexationTests](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package-examples/Editor/CustomIndexers/CustomIndexationTests.cs) contains a test function that you can extend with your own test case:
 
 ```cs
 public static IEnumerable<CustomIndexationTestCase> GetCustomIndexationTestCases()
@@ -138,7 +138,7 @@ These test case can contain multiples files to index as well as a query and expe
 ## Can I test this workflow in my own project?
 If you do not want to include the SearchExtensions package in your project, you can add the 2 following scripts to your project to allow you to test CustomObjectIndexer.
 
-- [CustomIndexerUtilities](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package/Indexing/CustomIndexerUtilities.cs)
-- [CustomIndexationTests](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package/Indexing/CustomIndexationTests.cs)
+- [CustomIndexerUtilities](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package-examples/Editor/CustomIndexers/CustomIndexerUtilities.cs)
+- [CustomIndexationTests](https://github.com/Unity-Technologies/com.unity.search.extensions/blob/main/package-examples/Editor/CustomIndexers/CustomIndexationTests.cs)
 
 
